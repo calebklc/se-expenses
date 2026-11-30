@@ -1,5 +1,432 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Plus, RefreshCw, RotateCcw, Trash2, Pencil } from "lucide-react";
+import { Icon } from "@iconify/react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { IconPicker } from "@/components/icon-picker";
+import { ChangePasswordForm } from "@/components/change-password";
+import { useUser } from "@/components/auth-provider";
+import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
+import { client, userId } from "@/lib/trailbase";
+import {
+  useCategories,
+  useInvalidateAll,
+  useRateRows,
+  useRecordMutation,
+  useSettings,
+} from "@/lib/queries";
+import type { CategoryRow, EntryType } from "@/lib/types";
 
 export const Route = createFileRoute("/_authed/settings")({
-  component: () => <p className="text-muted-foreground">Settings — coming in a later step.</p>,
+  component: SettingsPage,
+  head: () => ({ meta: [{ title: "Settings · SE Expenses" }] }),
 });
+
+function SettingsPage() {
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="text-2xl font-semibold">Settings</h1>
+      <Tabs defaultValue="currency">
+        <TabsList>
+          <TabsTrigger value="currency">Currency</TabsTrigger>
+          <TabsTrigger value="rates">Exchange rates</TabsTrigger>
+          <TabsTrigger value="categories">Categories</TabsTrigger>
+          <TabsTrigger value="account">Account</TabsTrigger>
+        </TabsList>
+        <TabsContent value="currency" className="pt-4">
+          <CurrencyTab />
+        </TabsContent>
+        <TabsContent value="rates" className="pt-4">
+          <RatesTab />
+        </TabsContent>
+        <TabsContent value="categories" className="pt-4">
+          <CategoriesTab />
+        </TabsContent>
+        <TabsContent value="account" className="pt-4">
+          <AccountTab />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+function CurrencyTab() {
+  const settings = useSettings();
+  const invalidate = useInvalidateAll();
+
+  async function setCurrency(currency: string) {
+    const uid = userId();
+    if (!uid) return;
+    try {
+      await client.records("user_settings").update(uid, { primary_currency: currency });
+      invalidate();
+      toast.success(`Primary currency set to ${currency}`);
+    } catch (err) {
+      toast.error(String(err));
+    }
+  }
+
+  if (settings.isPending) return <Skeleton className="h-10 w-64" />;
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Primary currency</CardTitle>
+        <CardDescription>
+          All totals, budgets and charts are shown in this currency.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Select
+          value={settings.data?.primary_currency ?? "USD"}
+          onValueChange={(v) => v && setCurrency(v)}
+        >
+          <SelectTrigger className="w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.keys(DEFAULT_RATES)
+              .sort()
+              .map((c) => (
+                <SelectItem key={c} value={c}>
+                  {c}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </CardContent>
+    </Card>
+  );
+}
+
+function RatesTab() {
+  const rows = useRateRows();
+  const invalidate = useInvalidateAll();
+  const [busy, setBusy] = useState(false);
+
+  async function updateRate(id: string, fields: Record<string, unknown>) {
+    try {
+      await client.records("currency_rates").update(id, fields);
+      invalidate();
+    } catch (err) {
+      toast.error(String(err));
+    }
+  }
+
+  async function refresh() {
+    setBusy(true);
+    try {
+      const n = await refreshRates();
+      invalidate();
+      toast.success(`Updated ${n} rates from Frankfurter`);
+    } catch (err) {
+      toast.error(`Refresh failed (offline?): ${err}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (rows.isPending) return <Skeleton className="h-64 w-full" />;
+
+  const sorted = [...(rows.data ?? [])].sort((a, b) => a.currency.localeCompare(b.currency));
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          Units of each currency per 1 USD. Editing pins a rate as custom.
+        </p>
+        <Button onClick={refresh} disabled={busy} size="sm">
+          <RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} /> Refresh rates
+        </Button>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Currency</TableHead>
+            <TableHead>Rate / USD</TableHead>
+            <TableHead>Source</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {sorted.map((r) => (
+            <TableRow key={r.id}>
+              <TableCell className="font-medium">{r.currency}</TableCell>
+              <TableCell>
+                <RateInput
+                  value={r.rate}
+                  onCommit={(v) => updateRate(r.id, { rate: v, is_custom: 1 })}
+                />
+              </TableCell>
+              <TableCell>
+                {r.is_custom ? (
+                  <Badge variant="secondary">custom</Badge>
+                ) : (
+                  <Badge variant="outline">default</Badge>
+                )}
+              </TableCell>
+              <TableCell className="text-right">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={DEFAULT_RATES[r.currency] == null}
+                  onClick={() =>
+                    updateRate(r.id, { rate: DEFAULT_RATES[r.currency] ?? 1, is_custom: 0 })
+                  }
+                >
+                  <RotateCcw className="size-4" /> Reset
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function RateInput({ value, onCommit }: { value: number; onCommit: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  return (
+    <Input
+      className="w-32"
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        const n = Number(text);
+        if (Number.isFinite(n) && n > 0) {
+          if (n !== value) onCommit(n);
+        } else {
+          setText(String(value));
+        }
+      }}
+      type="number"
+      min="0"
+      step="any"
+    />
+  );
+}
+
+function CategoriesTab() {
+  const categories = useCategories();
+  const remove = useRecordMutation<CategoryRow>("categories", "delete");
+
+  if (categories.isPending) return <Skeleton className="h-64 w-full" />;
+
+  const list = categories.data ?? [];
+  const expense = list.filter((c) => c.kind === "expense");
+  const income = list.filter((c) => c.kind === "income");
+
+  return (
+    <div className="space-y-6">
+      <CategorySection title="Expense categories" rows={expense} canDelete />
+      <CategorySection title="Income categories" rows={income} canDelete />
+    </div>
+  );
+
+  function CategorySection({
+    title,
+    rows,
+    canDelete,
+  }: {
+    title: string;
+    rows: CategoryRow[];
+    canDelete: boolean;
+  }) {
+    const [editing, setEditing] = useState<CategoryRow | "new" | null>(null);
+    return (
+      <Card>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle>{title}</CardTitle>
+          <Button size="sm" onClick={() => setEditing("new")}>
+            <Plus className="size-4" /> Add
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableBody>
+              {rows.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell className="w-10">
+                    <Icon icon={c.icon ?? "lucide:tag"} className="size-5" />
+                  </TableCell>
+                  <TableCell>{c.name}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => setEditing(c)}>
+                      <Pencil className="size-4" />
+                    </Button>
+                    {canDelete && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() =>
+                          remove.mutate(
+                            { id: c.id },
+                            { onSuccess: () => toast.success(`Deleted "${c.name}"`) },
+                          )
+                        }
+                      >
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="text-muted-foreground">
+                    None yet.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+          {editing && (
+            <CategoryDialog
+              category={editing === "new" ? null : editing}
+              onOpenChange={(o) => !o && setEditing(null)}
+            />
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+}
+
+function CategoryDialog({
+  category,
+  onOpenChange,
+}: {
+  category: CategoryRow | null;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [name, setName] = useState(category?.name ?? "");
+  const [kind, setKind] = useState<EntryType>(category?.kind ?? "expense");
+  const [icon, setIcon] = useState<string | null>(category?.icon ?? null);
+  const [busy, setBusy] = useState(false);
+  const invalidate = useInvalidateAll();
+
+  async function save() {
+    if (!name.trim()) return;
+    setBusy(true);
+    try {
+      if (category) {
+        await client.records("categories").update(category.id, { name, kind, icon });
+      } else {
+        await createRecord();
+      }
+      invalidate();
+      toast.success(category ? "Category updated" : "Category created");
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(String(err));
+      setBusy(false);
+    }
+  }
+
+  async function createRecord() {
+    const uid = userId();
+    if (!uid) throw new Error("not signed in");
+    await client.records("categories").create({ user: uid, name: name.trim(), kind, icon });
+  }
+
+  return (
+    <Dialog open onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{category ? "Edit category" : "New category"}</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-4 py-2">
+          <div className="grid gap-2">
+            <Label htmlFor="cat-name">Name</Label>
+            <Input id="cat-name" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+          </div>
+          <div className="grid gap-2">
+            <Label>Kind</Label>
+            <Select value={kind} onValueChange={(v) => setKind(v as EntryType)}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="expense">Expense</SelectItem>
+                <SelectItem value="income">Income</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <Label>Icon</Label>
+            <IconPicker value={icon} onChange={setIcon} label="category" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button onClick={save} disabled={busy || !name.trim()}>
+            {busy ? "Saving…" : "Save"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AccountTab() {
+  const user = useUser();
+  const [pwOpen, setPwOpen] = useState(false);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Account</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-center gap-4">
+          <div className="text-sm">
+            <span className="text-muted-foreground">Username:</span>{" "}
+            <span className="font-medium">{user?.username ?? user?.id}</span>
+          </div>
+        </div>
+        <Separator />
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setPwOpen(true)}>
+            Change password
+          </Button>
+        </div>
+        <Dialog open={pwOpen} onOpenChange={setPwOpen}>
+          <DialogContent>
+            <ChangePasswordForm onDone={() => setPwOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      </CardContent>
+    </Card>
+  );
+}

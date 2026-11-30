@@ -4,6 +4,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { UserProvider } from "@/components/auth-provider";
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 
 const queryClient = new QueryClient({
@@ -51,6 +52,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <QueryClientProvider client={queryClient}>
           <UserProvider>{children}</UserProvider>
+          <Toaster position="bottom-right" richColors closeButton />
         </QueryClientProvider>
         {import.meta.env.DEV && (
           <TanStackDevtools

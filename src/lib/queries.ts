@@ -116,7 +116,7 @@ export async function createRecord<T extends Record<string, unknown>>(api: strin
   return client.records(api).create({ ...fields, user: uid });
 }
 
-export function useRecordMutation<T extends Record<string, unknown>>(
+export function useRecordMutation<T extends object>(
   api: string,
   kind: "create" | "update" | "delete",
 ) {
@@ -124,8 +124,8 @@ export function useRecordMutation<T extends Record<string, unknown>>(
   return useMutation({
     mutationFn: async (arg: { id?: string; fields?: T }) => {
       const api_ = client.records(api);
-      if (kind === "create") await createRecord(api, arg.fields!);
-      else if (kind === "update") await api_.update(arg.id!, arg.fields!);
+      if (kind === "create") await createRecord(api, arg.fields as Record<string, unknown>);
+      else if (kind === "update") await api_.update(arg.id!, arg.fields as Record<string, unknown>);
       else await api_.delete(arg.id!);
     },
     onSuccess: invalidate,
