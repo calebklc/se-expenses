@@ -1,5 +1,388 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  EntryForm,
+  draftFromEntry,
+  emptyDraft,
+  todayISO,
+  type EntryDraft,
+} from "@/components/entry-form";
+import { advanceDate, forecast } from "@/lib/recurring";
+import { formatMoney } from "@/lib/money";
+import {
+  createRecord,
+  useInvalidateAll,
+  useLedger,
+  useProjects,
+  useRecordMutation,
+  useRecurring,
+} from "@/lib/queries";
+import { client } from "@/lib/trailbase";
+import type { Interval } from "@/lib/recurring";
+import type { RecurringRuleRow, SplitTarget } from "@/lib/types";
 
 export const Route = createFileRoute("/_authed/recurring")({
-  component: () => <p className="text-muted-foreground">Recurring — coming in a later step.</p>,
+  component: RecurringPage,
+  head: () => ({ meta: [{ title: "Recurring · SE Expenses" }] }),
 });
+
+const INTERVAL_LABEL: Record<Interval, string> = {
+  daily: "day(s)",
+  weekly: "week(s)",
+  monthly: "month(s)",
+  yearly: "year(s)",
+};
+
+function ruleSplits(rule: RecurringRuleRow): SplitTarget[] {
+  try {
+    return JSON.parse(rule.projects) as SplitTarget[];
+  } catch {
+    return [];
+  }
+}
+
+function RecurringPage() {
+  const rules = useRecurring();
+  const projects = useProjects();
+  const invalidate = useInvalidateAll();
+  const setAutoPost = useRecordMutation("recurring_rules", "update");
+  const remove = useRecordMutation("recurring_rules", "delete");
+  const [dialog, setDialog] = useState<{ open: boolean; rule: RecurringRuleRow | null }>({
+    open: false,
+    rule: null,
+  });
+  const [posting, setPosting] = useState(false);
+
+  const today = todayISO();
+  const horizon = advanceDate(today, "monthly", 12);
+  const dueCount = (rules.data ?? []).filter(
+    (r) => r.next_date <= today && (r.end_date == null || r.next_date <= r.end_date),
+  ).length;
+
+  async function postNow() {
+    setPosting(true);
+    try {
+      const resp = await client.fetch("/recurring/post", { method: "POST" });
+      const { posted } = (await resp.json()) as { posted: number };
+      invalidate();
+      toast.success(
+        posted > 0 ? `Posted ${posted} entr${posted === 1 ? "y" : "ies"}` : "Nothing was due",
+      );
+    } catch (err) {
+      toast.error(`Post failed: ${err}`);
+    } finally {
+      setPosting(false);
+    }
+  }
+
+  if (rules.isPending) return <Skeleton className="mx-auto h-64 max-w-5xl" />;
+
+  const projectName = new Map((projects.data ?? []).map((p) => [p.id, p.name]));
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Recurring</h1>
+        <div className="flex items-center gap-2">
+          {dueCount > 0 && (
+            <Button onClick={postNow} disabled={posting}>
+              <Play className="size-4" /> Post due now ({dueCount})
+            </Button>
+          )}
+          <Button
+            variant={dueCount > 0 ? "outline" : "default"}
+            onClick={() => setDialog({ open: true, rule: null })}
+          >
+            <Plus className="size-4" /> Add rule
+          </Button>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Rules with auto-post enabled also post themselves nightly. Editing a rule does not touch
+        already posted entries.
+      </p>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Title</TableHead>
+            <TableHead>Type</TableHead>
+            <TableHead className="text-right">Amount</TableHead>
+            <TableHead>Interval</TableHead>
+            <TableHead>Next due</TableHead>
+            <TableHead>Upcoming</TableHead>
+            <TableHead>Projects</TableHead>
+            <TableHead>Auto</TableHead>
+            <TableHead />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {(rules.data ?? []).map((r) => {
+            const upcoming = forecast(r, today, horizon).slice(0, 6);
+            const ended = r.end_date != null && r.next_date > r.end_date;
+            const overdue = !ended && r.next_date <= today;
+            return (
+              <TableRow key={r.id}>
+                <TableCell className="max-w-48 truncate">{r.title}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={r.type === "income" ? "default" : "secondary"}
+                    className="capitalize"
+                  >
+                    {r.type}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right font-mono text-sm">
+                  {formatMoney(r.amount, r.currency)}
+                </TableCell>
+                <TableCell className="text-sm">
+                  {r.interval_count > 1 ? `${r.interval_count} ` : ""}
+                  {INTERVAL_LABEL[r.interval]}
+                  {r.end_date && <span className="text-muted-foreground"> → {r.end_date}</span>}
+                </TableCell>
+                <TableCell
+                  className={`font-mono text-sm ${overdue ? "font-semibold text-amber-600 dark:text-amber-400" : ended ? "text-muted-foreground line-through" : ""}`}
+                >
+                  {ended ? "ended" : r.next_date}
+                </TableCell>
+                <TableCell>
+                  {upcoming.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  ) : (
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={<span className="cursor-default text-xs text-muted-foreground" />}
+                      >
+                        {upcoming[0]} … +{upcoming.length - 1}
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {upcoming.map((d) => (
+                          <div key={d} className="font-mono text-xs">
+                            {d} — {formatMoney(r.amount, r.currency)}
+                          </div>
+                        ))}
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="flex max-w-44 flex-wrap gap-1">
+                    {ruleSplits(r).map((s) => (
+                      <Badge key={s.project} variant="outline" className="text-[11px]">
+                        {projectName.get(s.project) ?? "?"} {s.weight}
+                      </Badge>
+                    ))}
+                    {ruleSplits(r).length === 0 && (
+                      <span className="text-xs text-muted-foreground">unassigned</span>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    checked={!!r.auto_post}
+                    onCheckedChange={(c) =>
+                      setAutoPost.mutate(
+                        { id: r.id, fields: { auto_post: c ? 1 : 0 } },
+                        {
+                          onSuccess: () =>
+                            toast.success(`${r.title}: auto-post ${c ? "on" : "off"}`),
+                        },
+                      )
+                    }
+                  />
+                </TableCell>
+                <TableCell className="text-right whitespace-nowrap">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setDialog({ open: true, rule: r })}
+                    aria-label="Edit rule"
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Delete rule"
+                    onClick={() =>
+                      remove.mutate(
+                        { id: r.id },
+                        {
+                          onSuccess: () => {
+                            toast.success(`Deleted "${r.title}" — posted entries kept`);
+                            invalidate();
+                          },
+                        },
+                      )
+                    }
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+          {(rules.data ?? []).length === 0 && (
+            <TableRow>
+              <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                No recurring rules. Add one for your VPS, domains, subscriptions…
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+
+      {dialog.open && (
+        <RuleDialog rule={dialog.rule} onClose={() => setDialog({ open: false, rule: null })} />
+      )}
+    </div>
+  );
+}
+
+function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose: () => void }) {
+  const ledger = useLedger();
+  const invalidate = useInvalidateAll();
+  const [draft, setDraft] = useState<EntryDraft>(() => {
+    if (!rule) return emptyDraft();
+    const d = draftFromEntry({ ...rule, occurred_on: rule.next_date });
+    d.splits = ruleSplits(rule);
+    return d;
+  });
+  const [interval, setInterval_] = useState<Interval>(rule?.interval ?? "monthly");
+  const [count, setCount] = useState(String(rule?.interval_count ?? 1));
+  const [start, setStart] = useState(rule?.start_date ?? todayISO());
+  const [end, setEnd] = useState(rule?.end_date ?? "");
+  const [autoPost, setAutoPost] = useState(!!(rule?.auto_post ?? 0));
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (!draft.title.trim() || !(Number(draft.amount) > 0)) return;
+    setBusy(true);
+    const fields = {
+      type: draft.type,
+      title: draft.title.trim(),
+      category: draft.category,
+      amount: Number(draft.amount),
+      currency: draft.currency,
+      amount_primary_override: draft.override.trim() === "" ? null : Number(draft.override),
+      interval,
+      interval_count: Math.max(1, Number(count) || 1),
+      start_date: start,
+      end_date: end || null,
+      auto_post: autoPost ? 1 : 0,
+      notes: draft.notes.trim() || null,
+      tags: JSON.stringify(draft.tags),
+      projects: JSON.stringify(draft.splits),
+    };
+    try {
+      if (rule) {
+        await client.records("recurring_rules").update(rule.id, fields);
+      } else {
+        await createRecord("recurring_rules", { ...fields, next_date: start });
+      }
+      invalidate();
+      toast.success(rule ? "Rule updated" : "Rule created");
+      onClose();
+    } catch (err) {
+      toast.error(String(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{rule ? "Edit rule" : "New recurring rule"}</DialogTitle>
+          <DialogDescription>
+            Posts an entry on a schedule. Splits and pinning work like entries.
+          </DialogDescription>
+        </DialogHeader>
+        <EntryForm
+          draft={draft}
+          onChange={setDraft}
+          rates={ledger.rates.data ?? {}}
+          primary={ledger.primary}
+        />
+        <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-3">
+          <label className="grid gap-2 text-sm">
+            <span className="font-medium">Repeats every</span>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={count}
+                onChange={(e) => setCount(e.target.value)}
+                className="h-9 w-16 rounded-md border bg-background px-2 font-mono"
+              />
+              <select
+                value={interval}
+                onChange={(e) => setInterval_(e.target.value as Interval)}
+                className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+              >
+                <option value="daily">day(s)</option>
+                <option value="weekly">week(s)</option>
+                <option value="monthly">month(s)</option>
+                <option value="yearly">year(s)</option>
+              </select>
+            </div>
+          </label>
+          <label className="grid gap-2 text-sm">
+            <span className="font-medium">Starts (next due)</span>
+            <input
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              className="h-9 rounded-md border bg-background px-2 font-mono text-sm"
+            />
+          </label>
+          <label className="grid gap-2 text-sm">
+            <span className="font-medium">Ends (optional)</span>
+            <input
+              type="date"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              className="h-9 rounded-md border bg-background px-2 font-mono text-sm"
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Switch checked={autoPost} onCheckedChange={setAutoPost} />
+            Auto-post nightly
+          </label>
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={save}
+            disabled={busy || !draft.title.trim() || !(Number(draft.amount) > 0)}
+          >
+            {busy ? "Saving…" : "Save rule"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
