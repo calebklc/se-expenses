@@ -104,6 +104,23 @@ export function useSettings() {
   });
 }
 
+/** Everything the P&L pages need, in parallel. */
+export function useLedger() {
+  const projects = useProjects();
+  const entries = useEntries();
+  const splits = useEntryProjects();
+  const rates = useRates();
+  const settings = useSettings();
+  const loading =
+    projects.isPending ||
+    entries.isPending ||
+    splits.isPending ||
+    rates.isPending ||
+    settings.isPending;
+  const primary = settings.data?.primary_currency ?? "USD";
+  return { projects, entries, splits, rates, settings, primary, loading };
+}
+
 export function useInvalidateAll() {
   const qc = useQueryClient();
   return () => qc.invalidateQueries({ queryKey: queryKeys.all });
