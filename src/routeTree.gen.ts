@@ -8,229 +8,229 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as AuthedRouteImport } from "./routes/_authed";
-import { Route as LoginRouteImport } from "./routes/login";
-import { Route as RegisterRouteImport } from "./routes/register";
-import { Route as AuthedDashboardRouteImport } from "./routes/_authed/dashboard";
-import { Route as AuthedEntriesRouteImport } from "./routes/_authed/entries";
-import { Route as AuthedRecurringRouteImport } from "./routes/_authed/recurring";
-import { Route as AuthedSettingsRouteImport } from "./routes/_authed/settings";
-import { Route as AuthedProjectsIndexRouteImport } from "./routes/_authed/projects/index";
-import { Route as AuthedProjectsProjectIdRouteImport } from "./routes/_authed/projects/$projectId";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedEntriesRouteImport } from './routes/_authed/entries'
+import { Route as AuthedRecurringRouteImport } from './routes/_authed/recurring'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedProjectsIndexRouteImport } from './routes/_authed/projects/index'
+import { Route as AuthedProjectsProjectIdRouteImport } from './routes/_authed/projects/$projectId'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthedRoute = AuthedRouteImport.update({
-  id: "/_authed",
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
-  id: "/register",
-  path: "/register",
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
-  id: "/dashboard",
-  path: "/dashboard",
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedEntriesRoute = AuthedEntriesRouteImport.update({
-  id: "/entries",
-  path: "/entries",
+  id: '/entries',
+  path: '/entries',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedRecurringRoute = AuthedRecurringRouteImport.update({
-  id: "/recurring",
-  path: "/recurring",
+  id: '/recurring',
+  path: '/recurring',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedProjectsIndexRoute = AuthedProjectsIndexRouteImport.update({
-  id: "/projects/",
-  path: "/projects/",
+  id: '/projects/',
+  path: '/projects/',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedProjectsProjectIdRoute = AuthedProjectsProjectIdRouteImport.update({
-  id: "/projects/$projectId",
-  path: "/projects/$projectId",
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/login": typeof LoginRoute;
-  "/register": typeof RegisterRoute;
-  "/dashboard": typeof AuthedDashboardRoute;
-  "/entries": typeof AuthedEntriesRoute;
-  "/recurring": typeof AuthedRecurringRoute;
-  "/settings": typeof AuthedSettingsRoute;
-  "/projects/$projectId": typeof AuthedProjectsProjectIdRoute;
-  "/projects/": typeof AuthedProjectsIndexRoute;
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/dashboard': typeof AuthedDashboardRoute
+  '/entries': typeof AuthedEntriesRoute
+  '/recurring': typeof AuthedRecurringRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/projects/$projectId': typeof AuthedProjectsProjectIdRoute
+  '/projects/': typeof AuthedProjectsIndexRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/login": typeof LoginRoute;
-  "/register": typeof RegisterRoute;
-  "/dashboard": typeof AuthedDashboardRoute;
-  "/entries": typeof AuthedEntriesRoute;
-  "/recurring": typeof AuthedRecurringRoute;
-  "/settings": typeof AuthedSettingsRoute;
-  "/projects/$projectId": typeof AuthedProjectsProjectIdRoute;
-  "/projects": typeof AuthedProjectsIndexRoute;
+  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/dashboard': typeof AuthedDashboardRoute
+  '/entries': typeof AuthedEntriesRoute
+  '/recurring': typeof AuthedRecurringRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/projects/$projectId': typeof AuthedProjectsProjectIdRoute
+  '/projects': typeof AuthedProjectsIndexRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/_authed": typeof AuthedRouteWithChildren;
-  "/login": typeof LoginRoute;
-  "/register": typeof RegisterRoute;
-  "/_authed/dashboard": typeof AuthedDashboardRoute;
-  "/_authed/entries": typeof AuthedEntriesRoute;
-  "/_authed/recurring": typeof AuthedRecurringRoute;
-  "/_authed/settings": typeof AuthedSettingsRoute;
-  "/_authed/projects/$projectId": typeof AuthedProjectsProjectIdRoute;
-  "/_authed/projects/": typeof AuthedProjectsIndexRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/_authed': typeof AuthedRouteWithChildren
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/_authed/entries': typeof AuthedEntriesRoute
+  '/_authed/recurring': typeof AuthedRecurringRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/projects/$projectId': typeof AuthedProjectsProjectIdRoute
+  '/_authed/projects/': typeof AuthedProjectsIndexRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/login"
-    | "/register"
-    | "/dashboard"
-    | "/entries"
-    | "/recurring"
-    | "/settings"
-    | "/projects/$projectId"
-    | "/projects/";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/login'
+    | '/register'
+    | '/dashboard'
+    | '/entries'
+    | '/recurring'
+    | '/settings'
+    | '/projects/$projectId'
+    | '/projects/'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/login"
-    | "/register"
-    | "/dashboard"
-    | "/entries"
-    | "/recurring"
-    | "/settings"
-    | "/projects/$projectId"
-    | "/projects";
+    | '/'
+    | '/login'
+    | '/register'
+    | '/dashboard'
+    | '/entries'
+    | '/recurring'
+    | '/settings'
+    | '/projects/$projectId'
+    | '/projects'
   id:
-    | "__root__"
-    | "/"
-    | "/_authed"
-    | "/login"
-    | "/register"
-    | "/_authed/dashboard"
-    | "/_authed/entries"
-    | "/_authed/recurring"
-    | "/_authed/settings"
-    | "/_authed/projects/$projectId"
-    | "/_authed/projects/";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/_authed'
+    | '/login'
+    | '/register'
+    | '/_authed/dashboard'
+    | '/_authed/entries'
+    | '/_authed/recurring'
+    | '/_authed/settings'
+    | '/_authed/projects/$projectId'
+    | '/_authed/projects/'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  AuthedRoute: typeof AuthedRouteWithChildren;
-  LoginRoute: typeof LoginRoute;
-  RegisterRoute: typeof RegisterRoute;
+  IndexRoute: typeof IndexRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authed": {
-      id: "/_authed";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof AuthedRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/login": {
-      id: "/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/register": {
-      id: "/register";
-      path: "/register";
-      fullPath: "/register";
-      preLoaderRoute: typeof RegisterRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authed/dashboard": {
-      id: "/_authed/dashboard";
-      path: "/dashboard";
-      fullPath: "/dashboard";
-      preLoaderRoute: typeof AuthedDashboardRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/entries": {
-      id: "/_authed/entries";
-      path: "/entries";
-      fullPath: "/entries";
-      preLoaderRoute: typeof AuthedEntriesRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/recurring": {
-      id: "/_authed/recurring";
-      path: "/recurring";
-      fullPath: "/recurring";
-      preLoaderRoute: typeof AuthedRecurringRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/settings": {
-      id: "/_authed/settings";
-      path: "/settings";
-      fullPath: "/settings";
-      preLoaderRoute: typeof AuthedSettingsRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/projects/": {
-      id: "/_authed/projects/";
-      path: "/projects";
-      fullPath: "/projects/";
-      preLoaderRoute: typeof AuthedProjectsIndexRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/projects/$projectId": {
-      id: "/_authed/projects/$projectId";
-      path: "/projects/$projectId";
-      fullPath: "/projects/$projectId";
-      preLoaderRoute: typeof AuthedProjectsProjectIdRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/dashboard': {
+      id: '/_authed/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthedDashboardRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/entries': {
+      id: '/_authed/entries'
+      path: '/entries'
+      fullPath: '/entries'
+      preLoaderRoute: typeof AuthedEntriesRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/recurring': {
+      id: '/_authed/recurring'
+      path: '/recurring'
+      fullPath: '/recurring'
+      preLoaderRoute: typeof AuthedRecurringRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/projects/': {
+      id: '/_authed/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof AuthedProjectsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/projects/$projectId': {
+      id: '/_authed/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof AuthedProjectsProjectIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
   }
 }
 
 interface AuthedRouteChildren {
-  AuthedDashboardRoute: typeof AuthedDashboardRoute;
-  AuthedEntriesRoute: typeof AuthedEntriesRoute;
-  AuthedRecurringRoute: typeof AuthedRecurringRoute;
-  AuthedSettingsRoute: typeof AuthedSettingsRoute;
-  AuthedProjectsProjectIdRoute: typeof AuthedProjectsProjectIdRoute;
-  AuthedProjectsIndexRoute: typeof AuthedProjectsIndexRoute;
+  AuthedDashboardRoute: typeof AuthedDashboardRoute
+  AuthedEntriesRoute: typeof AuthedEntriesRoute
+  AuthedRecurringRoute: typeof AuthedRecurringRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedProjectsProjectIdRoute: typeof AuthedProjectsProjectIdRoute
+  AuthedProjectsIndexRoute: typeof AuthedProjectsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -240,26 +240,27 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedProjectsProjectIdRoute: AuthedProjectsProjectIdRoute,
   AuthedProjectsIndexRoute: AuthedProjectsIndexRoute,
-};
+}
 
-const AuthedRouteWithChildren = AuthedRoute._addFileChildren(AuthedRouteChildren);
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
-};
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>();
+  ._addFileTypes<FileRouteTypes>()
 
-import type { getRouter } from "./router.tsx";
-import type { startInstance } from "./start.ts";
-declare module "@tanstack/react-start" {
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
   interface Register {
-    ssr: true;
-    router: Awaited<ReturnType<typeof getRouter>>;
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>;
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

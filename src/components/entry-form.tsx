@@ -1,0 +1,433 @@
+import { useState } from "react";
+import { Icon } from "@iconify/react";
+import { Plus, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { DEFAULT_RATES } from "@/lib/fx";
+import { convertAmount, formatMoney } from "@/lib/money";
+import { splitShares } from "@/lib/split";
+import { useCategories, useProjects, createRecord, useInvalidateAll } from "@/lib/queries";
+import type { EntryType, ProjectRow, SplitTarget } from "@/lib/types";
+
+export interface EntryDraft {
+  type: EntryType;
+  title: string;
+  category: string | null;
+  amount: string;
+  currency: string;
+  occurred_on: string;
+  notes: string;
+  tags: string[];
+  splits: SplitTarget[];
+  override: string;
+}
+
+export function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function emptyDraft(): EntryDraft {
+  return {
+    type: "expense",
+    title: "",
+    category: null,
+    amount: "",
+    currency: "USD",
+    occurred_on: todayISO(),
+    notes: "",
+    tags: [],
+    splits: [],
+    override: "",
+  };
+}
+
+export function draftFromEntry(e: {
+  type: EntryType;
+  title: string;
+  category: string | null;
+  amount: number;
+  currency: string;
+  occurred_on: string;
+  notes: string | null;
+  tags: string;
+  amount_primary_override: number | null;
+}): EntryDraft {
+  let tags: string[] = [];
+  try {
+    tags = JSON.parse(e.tags) as string[];
+  } catch {
+    tags = [];
+  }
+  return {
+    type: e.type,
+    title: e.title,
+    category: e.category,
+    amount: String(e.amount),
+    currency: e.currency,
+    occurred_on: e.occurred_on,
+    notes: e.notes ?? "",
+    tags,
+    splits: [],
+    override: e.amount_primary_override != null ? String(e.amount_primary_override) : "",
+  };
+}
+
+interface EntryFormProps {
+  draft: EntryDraft;
+  onChange: (d: EntryDraft) => void;
+  rates: Record<string, number>;
+  primary: string;
+}
+
+/** Shared field set for the entry dialog and the recurring-rule dialog. */
+export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
+  const set = <K extends keyof EntryDraft>(k: K, v: EntryDraft[K]) =>
+    onChange({ ...draft, [k]: v });
+
+  return (
+    <div className="grid gap-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label>Type</Label>
+          <Select
+            value={draft.type}
+            onValueChange={(v) => {
+              if (!v) return;
+              onChange({ ...draft, type: v as EntryType, category: null });
+            }}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expense">Expense</SelectItem>
+              <SelectItem value="income">Income</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="ef-date">Date</Label>
+          <Input
+            id="ef-date"
+            type="date"
+            value={draft.occurred_on}
+            onChange={(e) => set("occurred_on", e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="ef-title">Title</Label>
+        <Input
+          id="ef-title"
+          value={draft.title}
+          onChange={(e) => set("title", e.target.value)}
+          autoFocus
+          placeholder="VPS, domain, consulting gig…"
+        />
+      </div>
+
+      <CategorySelect draft={draft} onChange={onChange} />
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="ef-amount">Amount</Label>
+          <Input
+            id="ef-amount"
+            type="number"
+            min="0"
+            step="any"
+            value={draft.amount}
+            onChange={(e) => set("amount", e.target.value)}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label>Currency</Label>
+          <Select value={draft.currency} onValueChange={(v) => v && set("currency", v)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="max-h-64">
+              {Object.keys(DEFAULT_RATES)
+                .sort()
+                .map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <ConvertedAmount draft={draft} onChange={onChange} rates={rates} primary={primary} />
+
+      <ProjectSplitEditor draft={draft} onChange={onChange} rates={rates} primary={primary} />
+
+      <div className="grid gap-2">
+        <Label htmlFor="ef-tags">Tags (comma-separated)</Label>
+        <Input
+          id="ef-tags"
+          value={draft.tags.join(", ")}
+          onChange={(e) =>
+            set(
+              "tags",
+              e.target.value
+                .split(",")
+                .map((t) => t.trim())
+                .filter(Boolean),
+            )
+          }
+          placeholder="infra, monthly"
+        />
+      </div>
+
+      <div className="grid gap-2">
+        <Label htmlFor="ef-notes">Notes</Label>
+        <Textarea
+          id="ef-notes"
+          rows={2}
+          value={draft.notes}
+          onChange={(e) => set("notes", e.target.value)}
+        />
+      </div>
+    </div>
+  );
+}
+
+function CategorySelect({
+  draft,
+  onChange,
+}: {
+  draft: EntryDraft;
+  onChange: (d: EntryDraft) => void;
+}) {
+  const categories = useCategories();
+  const invalidate = useInvalidateAll();
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+  const options = (categories.data ?? []).filter((c) => c.kind === draft.type);
+
+  async function addCategory() {
+    const name = newName.trim();
+    if (!name) return;
+    const id = await createRecord("categories", { name, kind: draft.type, icon: null });
+    invalidate();
+    onChange({ ...draft, category: typeof id === "string" ? id : draft.category });
+    setAdding(false);
+    setNewName("");
+  }
+
+  return (
+    <div className="grid gap-2">
+      <Label>Category</Label>
+      {adding ? (
+        <div className="flex gap-2">
+          <Input
+            placeholder={`New ${draft.type} category name`}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            autoFocus
+          />
+          <Button type="button" size="sm" onClick={addCategory}>
+            Add
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setAdding(false)}>
+            <X className="size-4" />
+          </Button>
+        </div>
+      ) : (
+        <Select
+          value={draft.category ?? "none"}
+          onValueChange={(v) => {
+            if (v == null) return;
+            if (v === "__new__") setAdding(true);
+            else onChange({ ...draft, category: v });
+          }}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Uncategorized" />
+          </SelectTrigger>
+          <SelectContent className="max-h-64">
+            <SelectItem value="none">Uncategorized</SelectItem>
+            {options.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                <span className="flex items-center gap-2">
+                  <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />
+                  {c.name}
+                </span>
+              </SelectItem>
+            ))}
+            <SelectItem value="__new__">+ New category…</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+    </div>
+  );
+}
+
+function ConvertedAmount({
+  draft,
+  onChange,
+  rates,
+  primary,
+}: {
+  draft: EntryDraft;
+  onChange: (d: EntryDraft) => void;
+  rates: Record<string, number>;
+  primary: string;
+}) {
+  const amount = Number(draft.amount) || 0;
+  const computed = convertAmount(amount, draft.currency, primary, rates);
+  const pinned = draft.override.trim() !== "";
+  const rateMissing = rates[draft.currency] == null && draft.currency !== primary;
+  return (
+    <div className="grid gap-2 rounded-lg border bg-muted/40 p-3">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-muted-foreground">
+          In primary:{" "}
+          <span className="font-mono font-medium">
+            {formatMoney(pinned ? Number(draft.override) || 0 : computed, primary)}
+          </span>
+        </span>
+        <label className="flex items-center gap-2 text-muted-foreground">
+          <Switch
+            checked={pinned}
+            onCheckedChange={(c) => onChange({ ...draft, override: c ? String(computed) : "" })}
+          />
+          pin converted amount
+        </label>
+      </div>
+      {pinned && (
+        <Input
+          type="number"
+          step="any"
+          min="0"
+          value={draft.override}
+          onChange={(e) => onChange({ ...draft, override: e.target.value })}
+          className="w-40 font-mono"
+        />
+      )}
+      {rateMissing && !pinned && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">
+          No FX rate for {draft.currency} — showing raw amount. Add/edit rates in Settings.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ProjectSplitEditor({
+  draft,
+  onChange,
+  rates,
+  primary,
+}: {
+  draft: EntryDraft;
+  onChange: (d: EntryDraft) => void;
+  rates: Record<string, number>;
+  primary: string;
+}) {
+  const projects = useProjects();
+  const list: ProjectRow[] = projects.data ?? [];
+  const effective = convertAmount(
+    Number(draft.amount) || 0,
+    draft.currency,
+    primary,
+    rates,
+    draft.override.trim() === "" ? null : Number(draft.override) || 0,
+  );
+  const shares = splitShares(
+    effective,
+    draft.splits.map((s) => s.weight),
+  );
+
+  function toggle(p: ProjectRow) {
+    const exists = draft.splits.some((s) => s.project === p.id);
+    onChange({
+      ...draft,
+      splits: exists
+        ? draft.splits.filter((s) => s.project !== p.id)
+        : [...draft.splits, { project: p.id, weight: 1 }],
+    });
+  }
+
+  function setWeight(project: string, weight: number) {
+    onChange({
+      ...draft,
+      splits: draft.splits.map((s) => (s.project === project ? { ...s, weight } : s)),
+    });
+  }
+
+  const nameOf = (id: string) => list.find((p) => p.id === id)?.name ?? "?";
+
+  return (
+    <div className="grid gap-2">
+      <Label>Projects & split</Label>
+      <div className="flex flex-wrap gap-1.5">
+        {list.map((p) => {
+          const on = draft.splits.some((s) => s.project === p.id);
+          return (
+            <Badge
+              key={p.id}
+              variant={on ? "default" : "outline"}
+              className={`cursor-pointer select-none gap-1 ${on ? "" : "text-muted-foreground"}`}
+              onClick={() => toggle(p)}
+            >
+              <Icon icon={p.icon ?? "lucide:folder"} className="size-3.5" />
+              {p.name}
+            </Badge>
+          );
+        })}
+        {list.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No projects yet — this entry will be unassigned.
+          </p>
+        )}
+      </div>
+      {draft.splits.length > 0 && (
+        <div className="grid gap-1 text-sm">
+          {draft.splits.map((s, i) => (
+            <div key={s.project} className="flex items-center justify-between gap-2">
+              <span className="truncate">{nameOf(s.project)}</span>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value={s.weight}
+                  onChange={(e) =>
+                    setWeight(s.project, Math.max(0.01, Number(e.target.value) || 1))
+                  }
+                  className="h-7 w-20 font-mono"
+                />
+                <span className="w-28 text-right font-mono">
+                  {formatMoney(shares[i] ?? 0, primary)}
+                </span>
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-muted-foreground">
+            Weights are relative; shares shown in {primary}.
+          </p>
+        </div>
+      )}
+      {draft.splits.length === 0 && list.length > 0 && (
+        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Plus className="size-3" /> No projects selected — entry counts as unassigned.
+        </p>
+      )}
+    </div>
+  );
+}
