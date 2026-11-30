@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.output
+.git
+traildepot/data
+traildepot/secrets
+traildepot/backups
+traildepot/uploads
+traildepot/wasm
+.agents
+*.log
