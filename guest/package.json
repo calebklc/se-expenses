@@ -1,0 +1,16 @@
+{
+  "name": "guest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && mkdir -p ../traildepot/wasm && jco componentize dist/index.js -w node_modules/trailbase-wasm/wit -o ../traildepot/wasm/component.wasm"
+  },
+  "dependencies": {
+    "trailbase-wasm": "^0.6.0"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "^1",
+    "typescript": "^7.0.2",
+    "vite": "^8"
+  }
+}
