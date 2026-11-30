@@ -1,0 +1,74 @@
+email {}
+server {
+  application_name: "SE Expenses"
+  site_url: "http://localhost:4000"
+}
+auth {
+  user_identifier: ONLY_USERNAME
+}
+jobs {}
+record_apis: [
+  {
+    name: "projects"
+    table_name: "project"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "categories"
+    table_name: "category"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "entries"
+    table_name: "entry"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "recurring_rules"
+    table_name: "recurring_rule"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "currency_rates"
+    table_name: "currency_rate"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "entry_projects"
+    table_name: "entry_project"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id AND EXISTS(SELECT 1 FROM entry WHERE id = _REQ_.entry AND user = _USER_.id) AND EXISTS(SELECT 1 FROM project WHERE id = _REQ_.project AND user = _USER_.id)"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  },
+  {
+    name: "user_settings"
+    table_name: "user_settings"
+    acl_authenticated: [READ, CREATE, UPDATE, DELETE]
+    create_access_rule: "_REQ_.user = _USER_.id"
+    read_access_rule: "_ROW_.user = _USER_.id"
+    update_access_rule: "_ROW_.user = _USER_.id"
+    delete_access_rule: "_ROW_.user = _USER_.id"
+  }
+]
