@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { DatePicker } from "@/components/date-picker";
 import { IconPicker } from "@/components/icon-picker";
 import { SearchableSelect } from "@/components/searchable-select";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
@@ -128,13 +129,8 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="ef-date">Date</Label>
-          <Input
-            id="ef-date"
-            type="date"
-            value={draft.occurred_on}
-            onChange={(e) => set("occurred_on", e.target.value)}
-          />
+          <Label>Date</Label>
+          <DatePicker value={draft.occurred_on} onChange={(v) => set("occurred_on", v)} />
         </div>
       </div>
 

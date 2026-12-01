@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DatePicker } from "@/components/date-picker";
 import {
   EntryForm,
   draftFromEntry,
@@ -365,20 +366,16 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
           </label>
           <label className="grid gap-2 text-sm">
             <span className="font-medium">Starts (next due)</span>
-            <input
-              type="date"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              className="h-9 rounded-md border bg-background px-2 font-mono text-sm"
-            />
+            <DatePicker value={start} onChange={setStart} />
           </label>
           <label className="grid gap-2 text-sm">
             <span className="font-medium">Ends (optional)</span>
-            <input
-              type="date"
+            <DatePicker
               value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              className="h-9 rounded-md border bg-background px-2 font-mono text-sm"
+              onChange={setEnd}
+              allowClear
+              clearLabel="Never ends"
+              placeholder="No end date"
             />
           </label>
           <label className="flex items-center gap-2 text-sm">

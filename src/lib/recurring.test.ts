@@ -24,6 +24,13 @@ describe("advanceDate", () => {
   it("crosses year boundaries", () => {
     expect(advanceDate("2026-11-30", "monthly", 2)).toBe("2027-01-30");
   });
+
+  it("supports negative steps (date-picker presets)", () => {
+    expect(advanceDate("2026-01-15", "monthly", -1)).toBe("2025-12-15");
+    expect(advanceDate("2026-03-31", "monthly", -1)).toBe("2026-02-28");
+    expect(advanceDate("2026-01-01", "weekly", -1)).toBe("2025-12-25");
+    expect(advanceDate("2026-01-01", "yearly", -1)).toBe("2025-01-01");
+  });
 });
 
 describe("dueOccurrences", () => {
