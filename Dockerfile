@@ -6,7 +6,7 @@ RUN pnpm install --no-frozen-lockfile
 RUN pnpm --filter guest build       # emits traildepot/wasm/component.wasm
 RUN pnpm build                      # emits dist/client (SPA shell = index.html)
 
-FROM trailbase/trailbase:latest
+FROM trailbase/trailbase:0.37.2
 USER root
 WORKDIR /app
 COPY --from=build --chown=trailbase:trailbase /app/dist/client /app/public
