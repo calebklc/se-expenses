@@ -265,11 +265,15 @@ function EntriesPage() {
           className="w-auto"
           options={[
             { value: NO_FILTER, label: "All projects", icon: "lucide:folders" },
-            ...(projects.data ?? []).map((p) => ({
-              value: p.id,
-              label: p.name,
-              icon: p.icon ?? "lucide:folder",
-            })),
+            ...(projects.data ?? [])
+              // Archived projects stay listed while actually selected, so the trigger
+              // never falls back to a bare id.
+              .filter((p) => p.status !== "archived" || p.id === filters.project)
+              .map((p) => ({
+                value: p.id,
+                label: p.name,
+                icon: p.icon ?? "lucide:folder",
+              })),
           ]}
           value={filters.project}
           onChange={(v) => setFilters({ ...filters, project: v })}

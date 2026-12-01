@@ -27,6 +27,13 @@ const STATUS_META: Record<
   },
 };
 
+/** Labels used by status selects as well as the badges below. */
+export const STATUS_LABEL: Record<ProjectStatus, string> = {
+  active: "Active",
+  paused: "Paused",
+  archived: "Archived",
+};
+
 /** Dot + icon + label, no pill background — for embedding in triggers and menus. */
 export function StatusGlyph({ status }: { status: ProjectStatus }) {
   const { label, icon: Ic, dot } = STATUS_META[status];

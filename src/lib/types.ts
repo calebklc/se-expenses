@@ -88,6 +88,7 @@ export interface CurrencyRateRow {
 export interface UserSettingsRow {
   user: string;
   primary_currency: string;
+  default_project_status: ProjectStatus;
   created: number;
   updated: number;
 }

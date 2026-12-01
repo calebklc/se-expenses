@@ -42,6 +42,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconPicker } from "@/components/icon-picker";
+import { ProjectDialog } from "@/components/project-dialog";
+import { ProjectIcon, STATUS_LABEL, StatusGlyph } from "@/components/signal-badge";
 import { SearchableSelect } from "@/components/searchable-select";
 import { TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
 import { ChangePasswordForm } from "@/components/change-password";
@@ -54,11 +56,12 @@ import { client, userId } from "@/lib/trailbase";
 import {
   useCategories,
   useInvalidateAll,
+  useProjects,
   useRateRows,
   useRecordMutation,
   useSettings,
 } from "@/lib/queries";
-import type { CategoryRow, EntryType } from "@/lib/types";
+import type { CategoryRow, EntryType, ProjectRow, ProjectStatus } from "@/lib/types";
 import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -75,6 +78,7 @@ function SettingsPage() {
           <TabsTrigger value="currency">Currency</TabsTrigger>
           <TabsTrigger value="rates">Exchange rates</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
+          <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="account">Account</TabsTrigger>
         </TabsList>
         <TabsContent value="currency" className="pt-4">
@@ -85,6 +89,9 @@ function SettingsPage() {
         </TabsContent>
         <TabsContent value="categories" className="pt-4">
           <CategoriesTab />
+        </TabsContent>
+        <TabsContent value="projects" className="pt-4">
+          <ProjectsTab />
         </TabsContent>
         <TabsContent value="account" className="pt-4">
           <AccountTab />
@@ -421,6 +428,163 @@ function CategoryDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Status picker shared by the default setting and every project row. */
+function StatusSelect({
+  value,
+  onChange,
+  triggerClassName = "w-44",
+}: {
+  value: ProjectStatus;
+  onChange: (status: ProjectStatus) => void;
+  triggerClassName?: string;
+}) {
+  return (
+    <Select
+      items={STATUS_LABEL}
+      value={value}
+      onValueChange={(v) => v && onChange(v as ProjectStatus)}
+    >
+      <SelectTrigger className={triggerClassName}>
+        <SelectValue>
+          {(v) => <StatusGlyph status={(v as ProjectStatus) ?? "active"} />}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {(Object.keys(STATUS_LABEL) as ProjectStatus[]).map((s) => (
+          <SelectItem key={s} value={s}>
+            <StatusGlyph status={s} />
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function ProjectsTab() {
+  const projects = useProjects();
+  const settings = useSettings();
+  const invalidate = useInvalidateAll();
+  const [editing, setEditing] = useState<{ open: boolean; project: ProjectRow | null }>({
+    open: false,
+    project: null,
+  });
+
+  async function setDefaultStatus(status: ProjectStatus) {
+    const uid = userId();
+    if (!uid) return;
+    try {
+      await client.records("user_settings").update(uid, { default_project_status: status });
+      invalidate();
+      toast.success(`New projects start as ${STATUS_LABEL[status].toLowerCase()}`);
+    } catch (err) {
+      toast.error(humanError(err));
+    }
+  }
+
+  async function setStatus(project: ProjectRow, status: ProjectStatus) {
+    if (status === project.status) return;
+    try {
+      await client.records("projects").update(project.id, { status });
+      invalidate();
+    } catch (err) {
+      toast.error(humanError(err));
+    }
+  }
+
+  if (projects.isPending) return <Skeleton className="h-64 w-full" />;
+
+  const list = projects.data ?? [];
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Default status</CardTitle>
+          <CardDescription>
+            Status new projects start with. Existing projects keep theirs — change those below.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <StatusSelect
+            value={settings.data?.default_project_status ?? "active"}
+            onChange={setDefaultStatus}
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Project status</CardTitle>
+          <CardDescription>
+            Archived projects drop out of the entry split picker and the Entries filter, so they
+            stop competing for attention.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {list.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              No projects yet — create one from the Projects page.
+            </p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Project</TableHead>
+                  <TableHead className="w-48">Status</TableHead>
+                  <TableHead className="w-10" />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {list.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="flex size-7 shrink-0 items-center justify-center rounded-md"
+                          style={{
+                            backgroundColor: `${p.color ?? "#6366f1"}22`,
+                            color: p.color ?? "#6366f1",
+                          }}
+                        >
+                          <ProjectIcon icon={p.icon} />
+                        </span>
+                        <span className="max-w-52 truncate font-medium">{p.name}</span>
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <StatusSelect
+                        value={p.status}
+                        onChange={(s) => setStatus(p, s)}
+                        triggerClassName="w-40"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Edit ${p.name}`}
+                        onClick={() => setEditing({ open: true, project: p })}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <ProjectDialog
+        open={editing.open}
+        project={editing.project}
+        onOpenChange={(o) => setEditing((d) => ({ ...d, open: o }))}
+      />
+    </div>
   );
 }
 

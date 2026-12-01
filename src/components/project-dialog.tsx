@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { IconPicker } from "@/components/icon-picker";
+import { STATUS_LABEL, StatusGlyph } from "@/components/signal-badge";
 import { createRecord, useInvalidateAll, useSettings } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow, ProjectStatus } from "@/lib/types";
@@ -31,11 +32,21 @@ interface ProjectDialogProps {
 }
 
 export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProps) {
+  const invalidate = useInvalidateAll();
+  const settings = useSettings();
+  const primary = settings.data?.primary_currency ?? "USD";
+  // Creating a project inherits the preferred starting status (Settings → Projects).
+  const defaultStatus = settings.data?.default_project_status ?? "active";
+  // Read through a ref so a late-resolving settings query cannot re-run the seeding
+  // effect and wipe a half-typed form.
+  const defaultStatusRef = useRef(defaultStatus);
+  defaultStatusRef.current = defaultStatus;
+
   const [name, setName] = useState(project?.name ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
   const [icon, setIcon] = useState<string | null>(project?.icon ?? null);
   const [color, setColor] = useState(project?.color ?? "#6366f1");
-  const [status, setStatus] = useState<ProjectStatus>(project?.status ?? "active");
+  const [status, setStatus] = useState<ProjectStatus>(project?.status ?? defaultStatus);
   const [budget, setBudget] = useState(
     project?.budget_amount != null ? String(project.budget_amount) : "",
   );
@@ -48,13 +59,9 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
     setDescription(project?.description ?? "");
     setIcon(project?.icon ?? null);
     setColor(project?.color ?? "#6366f1");
-    setStatus(project?.status ?? "active");
+    setStatus(project?.status ?? defaultStatusRef.current);
     setBudget(project?.budget_amount != null ? String(project.budget_amount) : "");
   }, [open, project]);
-
-  const invalidate = useInvalidateAll();
-  const settings = useSettings();
-  const primary = settings.data?.primary_currency ?? "USD";
 
   async function save() {
     if (!name.trim()) return;
@@ -126,17 +133,25 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
             <div className="grid gap-2">
               <Label>Status</Label>
               <Select
-                items={{ active: "Active", paused: "Paused", archived: "Archived" }}
+                items={STATUS_LABEL}
                 value={status}
                 onValueChange={(v) => v && setStatus(v as ProjectStatus)}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue />
+                  <SelectValue>
+                    {(v) => <StatusGlyph status={(v as ProjectStatus) ?? "active"} />}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="paused">Paused</SelectItem>
-                  <SelectItem value="archived">Archived</SelectItem>
+                  <SelectItem value="active">
+                    <StatusGlyph status="active" />
+                  </SelectItem>
+                  <SelectItem value="paused">
+                    <StatusGlyph status="paused" />
+                  </SelectItem>
+                  <SelectItem value="archived">
+                    <StatusGlyph status="archived" />
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>

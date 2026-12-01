@@ -366,7 +366,12 @@ export function ProjectSplitEditor({
   primary: string;
 }) {
   const projects = useProjects();
-  const list: ProjectRow[] = projects.data ?? [];
+  // Archived projects drop out of the picker but stay visible when the entry already
+  // splits into them, so editing an old entry never silently drops a split.
+  const assigned = new Set(draft.splits.map((s) => s.project));
+  const list: ProjectRow[] = (projects.data ?? []).filter(
+    (p) => p.status !== "archived" || assigned.has(p.id),
+  );
   const effective = convertAmount(
     Number(draft.amount) || 0,
     draft.currency,
