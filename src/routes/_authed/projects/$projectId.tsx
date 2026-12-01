@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
-import { AlertTriangle, ArrowLeft, Pencil, Lightbulb } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ChevronDown, Pencil, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,18 +22,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Area, AreaChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 
 import { ProjectDialog } from "@/components/project-dialog";
-import { ProjectIcon, SignalLabel } from "@/components/signal-badge";
+import { ProjectIcon, SignalLabel, StatusGlyph } from "@/components/signal-badge";
 import { formatMoney } from "@/lib/money";
-import { budgetState, computeProjectPnL, signal } from "@/lib/pnl";
+import { budgetState, computeProjectPnL, signal, type Signal } from "@/lib/pnl";
 import { useCategories, useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectStatus } from "@/lib/types";
@@ -46,6 +45,24 @@ export const Route = createFileRoute("/_authed/projects/$projectId")({
 const trendConfig: ChartConfig = {
   income: { label: "Income", color: "oklch(0.627 0.194 149.214)" },
   expense: { label: "Expense", color: "oklch(0.577 0.245 27.325)" },
+};
+
+const VERDICT: Record<Signal, { grad: string; text: string; advice: string }> = {
+  profitable: {
+    grad: "from-emerald-500/20 via-emerald-500/8 to-transparent ring-emerald-500/30",
+    text: "text-emerald-600 dark:text-emerald-400",
+    advice: "This project made money — consider doubling down.",
+  },
+  unprofitable: {
+    grad: "from-red-500/20 via-orange-500/8 to-transparent ring-red-500/30",
+    text: "text-red-600 dark:text-red-400",
+    advice: "This project lost money so far — ask whether to keep investing or stop.",
+  },
+  "break-even": {
+    grad: "from-zinc-500/15 via-zinc-400/5 to-transparent ring-border",
+    text: "text-muted-foreground",
+    advice: "Break-even so far — watch the monthly trend.",
+  },
 };
 
 const PIE_COLORS = [
@@ -140,45 +157,59 @@ function ProjectDetailPage() {
           <ProjectIcon icon={project.icon} />
         </span>
         <h1 className="text-2xl font-semibold">{project.name}</h1>
-        <Select
-          items={{ active: "Active", paused: "Paused", archived: "Archived" }}
-          value={project.status}
-          onValueChange={(v) => v && setStatus(v as ProjectStatus)}
-        >
-          <SelectTrigger className="w-32">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="paused">Paused</SelectItem>
-            <SelectItem value="archived">Archived</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-          <Pencil className="size-4" /> Edit
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="outline" className="gap-2 rounded-full pl-3 pr-3" />}
+            >
+              <StatusGlyph status={project.status} />
+              <ChevronDown className="size-3.5 text-muted-foreground" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {(["active", "paused", "archived"] as ProjectStatus[]).map((s) => (
+                <DropdownMenuItem key={s} onSelect={() => setStatus(s)}>
+                  <StatusGlyph status={s} />
+                  {s === project.status && <Check className="ml-auto size-4" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-foreground"
+            onClick={() => setEditOpen(true)}
+          >
+            <Pencil className="size-4" /> Edit
+          </Button>
+        </div>
       </div>
 
       {project.description && (
         <p className="text-sm text-muted-foreground">{project.description}</p>
       )}
 
-      <Alert
-        variant={sig === "profitable" ? "default" : "destructive"}
-        className="border-primary/20 bg-primary/5"
+      <div
+        className={`flex items-center gap-4 rounded-xl bg-gradient-to-r p-4 ring-1 ${VERDICT[sig].grad}`}
       >
-        <Lightbulb className="size-4" />
-        <AlertTitle>
-          Verdict: <SignalLabel net={pnl.net} />
-        </AlertTitle>
-        <AlertDescription>
-          {sig === "profitable"
-            ? "This project made money. Consider doubling down."
-            : sig === "unprofitable"
-              ? "This project lost money so far. Ask whether to keep investing or stop."
-              : "Break-even so far — watch the trend."}
-        </AlertDescription>
-      </Alert>
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-background/80 shadow-sm">
+          <Lightbulb className={`size-5 ${VERDICT[sig].text}`} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 font-semibold">
+            Verdict: <SignalLabel net={pnl.net} />
+          </div>
+          <div className="text-sm text-muted-foreground">{VERDICT[sig].advice}</div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className={`font-mono text-xl font-bold ${VERDICT[sig].text}`}>
+            {formatMoney(pnl.net, primary)}
+          </div>
+          <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            net so far
+          </div>
+        </div>
+      </div>
 
       {over && (
         <Alert variant="destructive">

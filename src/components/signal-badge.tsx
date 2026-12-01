@@ -27,6 +27,18 @@ const STATUS_META: Record<
   },
 };
 
+/** Dot + icon + label, no pill background — for embedding in triggers and menus. */
+export function StatusGlyph({ status }: { status: ProjectStatus }) {
+  const { label, icon: Ic, dot } = STATUS_META[status];
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={`size-2 rounded-full ${dot}`} />
+      <Ic className="size-3.5" />
+      <span className="font-medium">{label}</span>
+    </span>
+  );
+}
+
 export function StatusBadge({
   status,
   pulse = true,
