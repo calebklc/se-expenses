@@ -5,6 +5,7 @@
     "correctness": "error"
   },
   "rules": {},
+  "ignorePatterns": ["src/routeTree.gen.ts"],
   "env": {
     "builtin": true
   }
