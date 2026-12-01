@@ -66,6 +66,13 @@ import {
 import type { CategoryRow, EntryType, ProjectRow, ProjectStatus } from "@/lib/types";
 import { humanError } from "@/lib/errors";
 
+/** Long lists scroll inside their own section instead of stretching the page. */
+const SCROLL_TABLE =
+  "[&_[data-slot=table-container]]:max-h-96 [&_[data-slot=table-container]]:overflow-y-auto [&_[data-slot=table-container]]:overscroll-contain";
+/** Keeps the column headings visible while the body scrolls. */
+const STICKY_TABLE_HEAD =
+  "[&_[data-slot=table-header]]:sticky [&_[data-slot=table-header]]:top-0 [&_[data-slot=table-header]]:z-10 [&_[data-slot=table-header]]:bg-background";
+
 export const Route = createFileRoute("/_authed/settings")({
   component: SettingsPage,
   head: () => ({ meta: [{ title: "Settings · SE Expenses" }] }),
@@ -194,53 +201,58 @@ function RatesTab() {
           <RefreshCw className={`size-4 ${busy ? "animate-spin" : ""}`} /> Refresh rates
         </Button>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Currency</TableHead>
-            <TableHead>Rate / USD</TableHead>
-            <TableHead>Source</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sorted.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell className="font-medium">
-                <span className="flex items-center gap-2">
-                  <Icon icon={currencyIcon(r.currency)} className="size-4 shrink-0 rounded-[2px]" />
-                  {r.currency}
-                </span>
-              </TableCell>
-              <TableCell>
-                <RateInput
-                  value={r.rate}
-                  onCommit={(v) => updateRate(r.id, { rate: v, is_custom: 1 })}
-                />
-              </TableCell>
-              <TableCell>
-                {r.is_custom ? (
-                  <Badge variant="secondary">custom</Badge>
-                ) : (
-                  <Badge variant="outline">default</Badge>
-                )}
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={DEFAULT_RATES[r.currency] == null}
-                  onClick={() =>
-                    updateRate(r.id, { rate: DEFAULT_RATES[r.currency] ?? 1, is_custom: 0 })
-                  }
-                >
-                  <RotateCcw className="size-4" /> Reset
-                </Button>
-              </TableCell>
+      <div className={`${SCROLL_TABLE} ${STICKY_TABLE_HEAD}`}>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Currency</TableHead>
+              <TableHead>Rate / USD</TableHead>
+              <TableHead>Source</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {sorted.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell className="font-medium">
+                  <span className="flex items-center gap-2">
+                    <Icon
+                      icon={currencyIcon(r.currency)}
+                      className="size-4 shrink-0 rounded-[2px]"
+                    />
+                    {r.currency}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <RateInput
+                    value={r.rate}
+                    onCommit={(v) => updateRate(r.id, { rate: v, is_custom: 1 })}
+                  />
+                </TableCell>
+                <TableCell>
+                  {r.is_custom ? (
+                    <Badge variant="secondary">custom</Badge>
+                  ) : (
+                    <Badge variant="outline">default</Badge>
+                  )}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={DEFAULT_RATES[r.currency] == null}
+                    onClick={() =>
+                      updateRate(r.id, { rate: DEFAULT_RATES[r.currency] ?? 1, is_custom: 0 })
+                    }
+                  >
+                    <RotateCcw className="size-4" /> Reset
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
@@ -304,7 +316,7 @@ function CategoriesTab() {
             </Button>
           </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardContent className={SCROLL_TABLE}>
           <Table>
             <TableBody>
               {rows.map((c) => (
