@@ -2,7 +2,6 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MoreHorizontal, Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import {
@@ -21,23 +20,17 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectDialog } from "@/components/project-dialog";
-import { ProjectIcon, SignalLabel } from "@/components/signal-badge";
+import { ProjectIcon, SignalLabel, StatusBadge } from "@/components/signal-badge";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeProjectPnL } from "@/lib/pnl";
 import { useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
-import type { ProjectRow, ProjectStatus } from "@/lib/types";
+import type { ProjectRow } from "@/lib/types";
 
 export const Route = createFileRoute("/_authed/projects/")({
   component: ProjectsPage,
   head: () => ({ meta: [{ title: "Projects · SE Expenses" }] }),
 });
-
-const STATUS_STYLE: Record<ProjectStatus, string> = {
-  active: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-transparent",
-  paused: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-transparent",
-  archived: "bg-muted text-muted-foreground border-transparent",
-};
 
 function ProjectsPage() {
   const ledger = useLedger();
@@ -149,9 +142,9 @@ function ProjectsPage() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
-                <Badge variant="outline" className={`mt-2 w-fit ${STATUS_STYLE[p.status]}`}>
-                  {p.status}
-                </Badge>
+                <div className="mt-2 w-fit">
+                  <StatusBadge status={p.status} />
+                </div>
               </CardHeader>
               <CardFooter className="flex-col items-start gap-1">
                 <div className="text-sm text-muted-foreground">Net P&L</div>

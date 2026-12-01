@@ -12,7 +12,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProjectIcon, SignalIcon, SignalLabel } from "@/components/signal-badge";
+import { ProjectIcon, SignalIcon, SignalLabel, StatusBadge } from "@/components/signal-badge";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeDashboard } from "@/lib/pnl";
 import { useCategories, useLedger } from "@/lib/queries";
@@ -272,9 +272,7 @@ function DashboardPage() {
                     <ProjectIcon icon={p.icon} />
                     <span className="truncate text-sm">{p.name}</span>
                     {p.status !== "active" && (
-                      <Badge variant="outline" className="shrink-0 text-[10px]">
-                        {p.status}
-                      </Badge>
+                      <StatusBadge status={p.status} pulse={false} className="shrink-0" />
                     )}
                     {over && <AlertTriangle className="size-3.5 shrink-0 text-red-500" />}
                   </span>

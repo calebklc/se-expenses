@@ -1,6 +1,59 @@
 import { Icon } from "@iconify/react";
-import { Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Archive, Minus, Pause, Play, TrendingDown, TrendingUp } from "lucide-react";
 import { signal } from "@/lib/pnl";
+import type { ProjectStatus } from "@/lib/types";
+
+const STATUS_META: Record<
+  ProjectStatus,
+  { label: string; icon: typeof Play; tone: string; dot: string }
+> = {
+  active: {
+    label: "Active",
+    icon: Play,
+    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 ring-emerald-500/20",
+    dot: "bg-emerald-500",
+  },
+  paused: {
+    label: "Paused",
+    icon: Pause,
+    tone: "bg-amber-500/10 text-amber-700 dark:text-amber-400 ring-amber-500/20",
+    dot: "bg-amber-500",
+  },
+  archived: {
+    label: "Archived",
+    icon: Archive,
+    tone: "bg-muted text-muted-foreground ring-border",
+    dot: "bg-zinc-400",
+  },
+};
+
+export function StatusBadge({
+  status,
+  pulse = true,
+  className,
+}: {
+  status: ProjectStatus;
+  pulse?: boolean;
+  className?: string;
+}) {
+  const { label, icon: Ic, tone, dot } = STATUS_META[status];
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1 ${tone} ${className ?? ""}`}
+    >
+      <span className="relative flex size-2">
+        {status === "active" && pulse && (
+          <span
+            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dot}`}
+          />
+        )}
+        <span className={`relative inline-flex size-2 rounded-full ${dot}`} />
+      </span>
+      <Ic className="size-3" />
+      {label}
+    </span>
+  );
+}
 
 const META = {
   profitable: {
