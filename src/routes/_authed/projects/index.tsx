@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MoreHorizontal, Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +41,7 @@ const STATUS_STYLE: Record<ProjectStatus, string> = {
 
 function ProjectsPage() {
   const ledger = useLedger();
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState<{ open: boolean; project: ProjectRow | null }>({
     open: false,
     project: null,
@@ -106,14 +107,14 @@ function ProjectsPage() {
           const expense = pnl.get(p.id)?.expense ?? 0;
           const over = budgetState(p, pnl.get(p.id)) === "over";
           return (
-            <Card key={p.id} className="relative">
+            <Card
+              key={p.id}
+              className="relative cursor-pointer transition-colors hover:border-primary/40"
+              onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: p.id } })}
+            >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2">
-                  <Link
-                    to="/projects/$projectId"
-                    params={{ projectId: p.id }}
-                    className="flex items-center gap-2 font-medium hover:underline"
-                  >
+                  <span className="flex items-center gap-2 font-medium">
                     <span
                       className="flex size-8 items-center justify-center rounded-md"
                       style={{
@@ -124,10 +125,17 @@ function ProjectsPage() {
                       <ProjectIcon icon={p.icon} />
                     </span>
                     <span className="max-w-40 truncate">{p.name}</span>
-                  </Link>
+                  </span>
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      render={<Button variant="ghost" size="icon" className="size-8" />}
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8"
+                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                        />
+                      }
                     >
                       <MoreHorizontal className="size-4" />
                     </DropdownMenuTrigger>

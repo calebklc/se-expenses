@@ -1,5 +1,6 @@
 import { Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { Icon } from "@iconify/react";
 import {
   CalendarClock,
   Folder,
@@ -25,6 +26,7 @@ import { Link } from "@tanstack/react-router";
 import { UserProvider, useUser } from "@/components/auth-provider";
 import { ChangePasswordForm } from "@/components/change-password";
 import { useBootstrap } from "@/lib/bootstrap";
+import { currencyIcon } from "@/lib/currency";
 import { useSettings } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 
@@ -105,7 +107,11 @@ function TopBar() {
 
   return (
     <header className="flex h-12 items-center justify-end gap-3 border-b px-4">
-      <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium">
+      <span className="flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium">
+        <Icon
+          icon={currencyIcon(settings.data?.primary_currency ?? "USD")}
+          className="size-3.5 rounded-[2px]"
+        />
         {settings.data?.primary_currency ?? "USD"}
       </span>
       <DropdownMenu>

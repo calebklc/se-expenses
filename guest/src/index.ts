@@ -85,7 +85,7 @@ async function postDue(
 ): Promise<number> {
   const uid = typeof userId === "string" ? uuidBytes(userId) : toBytes(userId);
   const rows = await query(
-    `SELECT id, type, title, category, amount, currency, amount_primary_override,
+    `SELECT id, type, title, icon, category, amount, currency, amount_primary_override,
             interval, interval_count, next_date, end_date, tags, notes, projects
      FROM recurring_rule
      WHERE user = ?${onlyAuto ? " AND auto_post = 1" : ""}`,
@@ -98,17 +98,18 @@ async function postDue(
       id: toBytes(r[0]),
       type: r[1] as string,
       title: r[2] as string,
-      category: r[3] == null ? null : toBytes(r[3]),
-      amount: r[4] as number,
-      currency: r[5] as string,
-      override: r[6] as number | null,
-      interval: r[7] as string,
-      interval_count: Number(r[8]),
-      next_date: r[9] as string,
-      end_date: (r[10] as string | null) ?? null,
-      tags: r[11] as string,
-      notes: r[12] as string | null,
-      projects: r[13] as string,
+      icon: (r[3] as string | null) ?? null,
+      category: r[4] == null ? null : toBytes(r[4]),
+      amount: r[5] as number,
+      currency: r[6] as string,
+      override: r[7] as number | null,
+      interval: r[8] as string,
+      interval_count: Number(r[9]),
+      next_date: r[10] as string,
+      end_date: (r[11] as string | null) ?? null,
+      tags: r[12] as string,
+      notes: r[13] as string | null,
+      projects: r[14] as string,
     };
     const { dates, next } = dueOccurrences(rule, asOf);
     if (dates.length === 0) continue;
@@ -123,14 +124,15 @@ async function postDue(
     const tx = new Transaction();
     for (const d of dates) {
       const entryRows = tx.query(
-        `INSERT INTO entry (id, user, type, title, category, amount, currency,
+        `INSERT INTO entry (id, user, type, title, icon, category, amount, currency,
                             amount_primary_override, occurred_on, notes, tags, recurring)
-         VALUES (uuid_v7(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         VALUES (uuid_v7(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          RETURNING id`,
         [
           uid,
           rule.type,
           rule.title,
+          rule.icon,
           rule.category,
           rule.amount,
           rule.currency,

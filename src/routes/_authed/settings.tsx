@@ -34,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconPicker } from "@/components/icon-picker";
+import { CurrencyLabel } from "@/components/currency-label";
 import { ChangePasswordForm } from "@/components/change-password";
 import { useUser } from "@/components/auth-provider";
 import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
@@ -108,18 +109,23 @@ function CurrencyTab() {
       </CardHeader>
       <CardContent>
         <Select
+          items={Object.fromEntries(
+            Object.keys(DEFAULT_RATES)
+              .sort()
+              .map((c) => [c, c]),
+          )}
           value={settings.data?.primary_currency ?? "USD"}
           onValueChange={(v) => v && setCurrency(v)}
         >
           <SelectTrigger className="w-48">
-            <SelectValue />
+            <SelectValue>{(v: string | null) => <CurrencyLabel code={v ?? "USD"} />}</SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-64">
             {Object.keys(DEFAULT_RATES)
               .sort()
               .map((c) => (
                 <SelectItem key={c} value={c}>
-                  {c}
+                  <CurrencyLabel code={c} />
                 </SelectItem>
               ))}
           </SelectContent>
@@ -374,7 +380,11 @@ function CategoryDialog({
           </div>
           <div className="grid gap-2">
             <Label>Kind</Label>
-            <Select value={kind} onValueChange={(v) => setKind(v as EntryType)}>
+            <Select
+              items={{ expense: "Expense", income: "Income" }}
+              value={kind}
+              onValueChange={(v) => setKind(v as EntryType)}
+            >
               <SelectTrigger className="w-40">
                 <SelectValue />
               </SelectTrigger>

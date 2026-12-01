@@ -28,6 +28,8 @@ export interface EntryRow {
   user: string;
   type: EntryType;
   title: string;
+  /** Iconify name, e.g. "lucide:server-cog"; falls back to the category icon. */
+  icon: string | null;
   category: string | null;
   amount: number;
   currency: string;
@@ -54,6 +56,7 @@ export interface RecurringRuleRow {
   user: string;
   type: EntryType;
   title: string;
+  icon: string | null;
   category: string | null;
   amount: number;
   currency: string;

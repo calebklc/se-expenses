@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Icon } from "@iconify/react";
 import { AlertTriangle, FolderPlus } from "lucide-react";
 import { Bar, BarChart, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Badge } from "@/components/ui/badge";
@@ -84,6 +85,7 @@ function DashboardPage() {
   }
 
   const catName = new Map((categories.data ?? []).map((c) => [c.id, c.name]));
+  const catIcon = new Map((categories.data ?? []).map((c) => [c.id, c.icon]));
   const catData = Object.entries(dash.byCategory)
     .map(([id, v]) => ({
       id,
@@ -298,12 +300,14 @@ function DashboardPage() {
                 <span className="w-24 font-mono text-xs text-muted-foreground">
                   {e.occurred_on}
                 </span>
-                <Badge
-                  variant={e.type === "income" ? "default" : "secondary"}
-                  className="shrink-0 capitalize"
-                >
-                  {e.type}
-                </Badge>
+                <Icon
+                  icon={
+                    e.icon ??
+                    catIcon.get(e.category ?? "") ??
+                    (e.type === "income" ? "lucide:trending-up" : "lucide:receipt")
+                  }
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
                 <span className="truncate">{e.title}</span>
               </span>
               <span

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Icon } from "@iconify/react";
 import { Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -146,7 +147,17 @@ function RecurringPage() {
             const overdue = !ended && r.next_date <= today;
             return (
               <TableRow key={r.id}>
-                <TableCell className="max-w-48 truncate">{r.title}</TableCell>
+                <TableCell className="max-w-48">
+                  <span className="flex items-center gap-2">
+                    <Icon
+                      icon={
+                        r.icon ?? (r.type === "income" ? "lucide:trending-up" : "lucide:receipt")
+                      }
+                      className="size-4 shrink-0 text-muted-foreground"
+                    />
+                    <span className="truncate">{r.title}</span>
+                  </span>
+                </TableCell>
                 <TableCell>
                   <Badge
                     variant={r.type === "income" ? "default" : "secondary"}
@@ -284,6 +295,7 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
     const fields = {
       type: draft.type,
       title: draft.title.trim(),
+      icon: draft.icon,
       category: draft.category,
       amount: Number(draft.amount),
       currency: draft.currency,

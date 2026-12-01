@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Icon } from "@iconify/react";
 import { AlertTriangle, ArrowLeft, Pencil, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -140,7 +140,11 @@ function ProjectDetailPage() {
           <ProjectIcon icon={project.icon} />
         </span>
         <h1 className="text-2xl font-semibold">{project.name}</h1>
-        <Select value={project.status} onValueChange={(v) => v && setStatus(v as ProjectStatus)}>
+        <Select
+          items={{ active: "Active", paused: "Paused", archived: "Archived" }}
+          value={project.status}
+          onValueChange={(v) => v && setStatus(v as ProjectStatus)}
+        >
           <SelectTrigger className="w-32">
             <SelectValue />
           </SelectTrigger>
@@ -301,10 +305,16 @@ function ProjectDetailPage() {
                 <TableRow key={entry.id}>
                   <TableCell className="font-mono text-sm">{entry.occurred_on}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="mr-2 capitalize">
-                      {entry.type}
-                    </Badge>
-                    {entry.title}
+                    <span className="flex items-center gap-2">
+                      <Icon
+                        icon={
+                          entry.icon ??
+                          (entry.type === "income" ? "lucide:trending-up" : "lucide:receipt")
+                        }
+                        className="size-4 text-muted-foreground"
+                      />
+                      {entry.title}
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{entry.type}</TableCell>
                   <TableCell className="text-right font-mono text-sm">

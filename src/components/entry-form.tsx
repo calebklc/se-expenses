@@ -14,15 +14,18 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { IconPicker } from "@/components/icon-picker";
+import { CurrencyLabel } from "@/components/currency-label";
 import { DEFAULT_RATES } from "@/lib/fx";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
-import { useCategories, useProjects, createRecord, useInvalidateAll } from "@/lib/queries";
+import { createRecord, useCategories, useInvalidateAll, useProjects } from "@/lib/queries";
 import type { EntryType, ProjectRow, SplitTarget } from "@/lib/types";
 
 export interface EntryDraft {
   type: EntryType;
   title: string;
+  icon: string | null;
   category: string | null;
   amount: string;
   currency: string;
@@ -41,6 +44,7 @@ export function emptyDraft(): EntryDraft {
   return {
     type: "expense",
     title: "",
+    icon: null,
     category: null,
     amount: "",
     currency: "USD",
@@ -55,6 +59,7 @@ export function emptyDraft(): EntryDraft {
 export function draftFromEntry(e: {
   type: EntryType;
   title: string;
+  icon?: string | null;
   category: string | null;
   amount: number;
   currency: string;
@@ -72,6 +77,7 @@ export function draftFromEntry(e: {
   return {
     type: e.type,
     title: e.title,
+    icon: e.icon ?? null,
     category: e.category,
     amount: String(e.amount),
     currency: e.currency,
@@ -82,6 +88,8 @@ export function draftFromEntry(e: {
     override: e.amount_primary_override != null ? String(e.amount_primary_override) : "",
   };
 }
+
+const TYPE_ITEMS = { expense: "Expense", income: "Income" };
 
 interface EntryFormProps {
   draft: EntryDraft;
@@ -94,6 +102,7 @@ interface EntryFormProps {
 export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
   const set = <K extends keyof EntryDraft>(k: K, v: EntryDraft[K]) =>
     onChange({ ...draft, [k]: v });
+  const currencies = Object.keys(DEFAULT_RATES).sort();
 
   return (
     <div className="grid gap-4">
@@ -101,6 +110,7 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
         <div className="grid gap-2">
           <Label>Type</Label>
           <Select
+            items={TYPE_ITEMS}
             value={draft.type}
             onValueChange={(v) => {
               if (!v) return;
@@ -138,6 +148,11 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
         />
       </div>
 
+      <div className="grid gap-2">
+        <Label>Icon</Label>
+        <IconPicker value={draft.icon} onChange={setIcon} label="entry" />
+      </div>
+
       <CategorySelect draft={draft} onChange={onChange} />
 
       <div className="grid grid-cols-2 gap-4">
@@ -154,18 +169,20 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
         </div>
         <div className="grid gap-2">
           <Label>Currency</Label>
-          <Select value={draft.currency} onValueChange={(v) => v && set("currency", v)}>
+          <Select
+            items={Object.fromEntries(currencies.map((c) => [c, c]))}
+            value={draft.currency}
+            onValueChange={(v) => v && set("currency", v)}
+          >
             <SelectTrigger>
-              <SelectValue />
+              <SelectValue>{(v: string | null) => <CurrencyLabel code={v ?? "USD"} />}</SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-64">
-              {Object.keys(DEFAULT_RATES)
-                .sort()
-                .map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
+              {currencies.map((c) => (
+                <SelectItem key={c} value={c}>
+                  <CurrencyLabel code={c} />
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -204,6 +221,10 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
       </div>
     </div>
   );
+
+  function setIcon(icon: string | null) {
+    onChange({ ...draft, icon });
+  }
 }
 
 function CategorySelect({
@@ -218,6 +239,13 @@ function CategorySelect({
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const options = (categories.data ?? []).filter((c) => c.kind === draft.type);
+  const items: Record<string, string> = {
+    none: "Uncategorized",
+    __new__: "+ New category…",
+    ...Object.fromEntries(options.map((c) => [c.id, c.name])),
+  };
+  const iconOf = (id: string | null) =>
+    id ? (options.find((c) => c.id === id)?.icon ?? null) : null;
 
   async function addCategory() {
     const name = newName.trim();
@@ -249,15 +277,26 @@ function CategorySelect({
         </div>
       ) : (
         <Select
+          items={items}
           value={draft.category ?? "none"}
           onValueChange={(v) => {
             if (v == null) return;
             if (v === "__new__") setAdding(true);
-            else onChange({ ...draft, category: v });
+            else onChange({ ...draft, category: v === "none" ? null : v });
           }}
         >
           <SelectTrigger>
-            <SelectValue placeholder="Uncategorized" />
+            <SelectValue>
+              {(v: string | null) => {
+                const icon = iconOf(v && v !== "none" && v !== "__new__" ? v : null);
+                return (
+                  <span className="flex items-center gap-2">
+                    <Icon icon={icon ?? "lucide:tag"} className="size-4 text-muted-foreground" />
+                    {v && v !== "none" && v !== "__new__" ? (items[v] ?? "—") : "Uncategorized"}
+                  </span>
+                );
+              }}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent className="max-h-64">
             <SelectItem value="none">Uncategorized</SelectItem>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
-import { Copy, Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Copy, Download, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { CreateOperation, DeleteOperation, UpdateOperation } from "trailbase";
 import { Badge } from "@/components/ui/badge";
@@ -229,6 +229,7 @@ function EntriesPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Select
+          items={{ [NO_FILTER]: "All types", expense: "Expense", income: "Income" }}
           value={filters.type}
           onValueChange={(v) => v && setFilters({ ...filters, type: v })}
         >
@@ -242,47 +243,98 @@ function EntriesPage() {
           </SelectContent>
         </Select>
         <Select
+          items={{
+            [NO_FILTER]: "All projects",
+            ...Object.fromEntries((projects.data ?? []).map((p) => [p.id, p.name])),
+          }}
           value={filters.project}
           onValueChange={(v) => v && setFilters({ ...filters, project: v })}
         >
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Project" />
+            <SelectValue>
+              {(v: string | null) => {
+                const p = (projects.data ?? []).find((x) => x.id === v);
+                return (
+                  <span className="flex items-center gap-2">
+                    {p && <Icon icon={p.icon ?? "lucide:folder"} className="size-4" />}
+                    {v === NO_FILTER || !p ? "All projects" : p.name}
+                  </span>
+                );
+              }}
+            </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-64">
             <SelectItem value={NO_FILTER}>All projects</SelectItem>
             {(projects.data ?? []).map((p) => (
               <SelectItem key={p.id} value={p.id}>
-                {p.name}
+                <span className="flex items-center gap-2">
+                  <Icon icon={p.icon ?? "lucide:folder"} className="size-4" />
+                  {p.name}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Select
+          items={{
+            [NO_FILTER]: "All categories",
+            none: "Uncategorized",
+            ...Object.fromEntries((categories.data ?? []).map((c) => [c.id, c.name])),
+          }}
           value={filters.category}
           onValueChange={(v) => v && setFilters({ ...filters, category: v })}
         >
           <SelectTrigger className="w-40">
-            <SelectValue placeholder="Category" />
+            <SelectValue>
+              {(v: string | null) => {
+                const c = (categories.data ?? []).find((x) => x.id === v);
+                return (
+                  <span className="flex items-center gap-2">
+                    {c && <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />}
+                    {v === NO_FILTER || !c ? "All categories" : c.name}
+                  </span>
+                );
+              }}
+            </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-64">
             <SelectItem value={NO_FILTER}>All categories</SelectItem>
             <SelectItem value="none">Uncategorized</SelectItem>
             {(categories.data ?? []).map((c) => (
               <SelectItem key={c.id} value={c.id}>
-                {c.name}
+                <span className="flex items-center gap-2">
+                  <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />
+                  {c.name}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <Select value={filters.tag} onValueChange={(v) => v && setFilters({ ...filters, tag: v })}>
+        <Select
+          items={{
+            [NO_FILTER]: "All tags",
+            ...Object.fromEntries(allTags.map((t) => [t, `#${t}`])),
+          }}
+          value={filters.tag}
+          onValueChange={(v) => v && setFilters({ ...filters, tag: v })}
+        >
           <SelectTrigger className="w-32">
-            <SelectValue placeholder="Tag" />
+            <SelectValue>
+              {(v: string | null) => (
+                <span className="flex items-center gap-2">
+                  {v && v !== NO_FILTER && <Tag className="size-4" />}
+                  {v === NO_FILTER || !v ? "All tags" : `#${v}`}
+                </span>
+              )}
+            </SelectValue>
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="max-h-64">
             <SelectItem value={NO_FILTER}>All tags</SelectItem>
             {allTags.map((t) => (
               <SelectItem key={t} value={t}>
-                #{t}
+                <span className="flex items-center gap-2">
+                  <Tag className="size-4" />#{t}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -330,13 +382,23 @@ function EntriesPage() {
           {rows.map((r) => (
             <TableRow key={r.id}>
               <TableCell className="font-mono text-sm">{r.occurred_on}</TableCell>
-              <TableCell className="max-w-52 truncate" title={r.notes ?? undefined}>
-                {r.title}
-                {r.recurring && (
-                  <Badge variant="outline" className="ml-2 align-middle text-[10px]">
-                    recurring
-                  </Badge>
-                )}
+              <TableCell className="max-w-52" title={r.notes ?? undefined}>
+                <span className="flex items-center gap-2">
+                  <Icon
+                    icon={
+                      r.icon ??
+                      r.categoryIcon ??
+                      (r.type === "income" ? "lucide:trending-up" : "lucide:receipt")
+                    }
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
+                  <span className="truncate">{r.title}</span>
+                  {r.recurring && (
+                    <Badge variant="outline" className="shrink-0 text-[10px]">
+                      recurring
+                    </Badge>
+                  )}
+                </span>
               </TableCell>
               <TableCell>
                 {r.categoryName ? (
@@ -484,6 +546,7 @@ function EntryDialog({
       const fields = {
         type: draft.type,
         title: draft.title.trim(),
+        icon: draft.icon,
         category: draft.category,
         amount: Number(draft.amount),
         currency: draft.currency,

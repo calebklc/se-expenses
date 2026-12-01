@@ -111,7 +111,11 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label>Status</Label>
-              <Select value={status} onValueChange={(v) => v && setStatus(v as ProjectStatus)}>
+              <Select
+                items={{ active: "Active", paused: "Paused", archived: "Archived" }}
+                value={status}
+                onValueChange={(v) => v && setStatus(v as ProjectStatus)}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>

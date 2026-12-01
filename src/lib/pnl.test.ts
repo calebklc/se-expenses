@@ -11,6 +11,7 @@ function entry(over: Partial<EntryRow>): EntryRow {
     user: "u",
     type: "expense",
     title: "VPS",
+    icon: null,
     category: null,
     amount: 30,
     currency: "USD",
