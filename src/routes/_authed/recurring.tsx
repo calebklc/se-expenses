@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
 import { History, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +47,7 @@ import {
   useRecordMutation,
   useRecurring,
 } from "@/lib/queries";
+import { navIcon } from "@/lib/nav";
 import { client } from "@/lib/trailbase";
 import type { Interval } from "@/lib/recurring";
 import type { RecurringRuleRow, SplitTarget } from "@/lib/types";
@@ -112,22 +114,25 @@ function RecurringPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Recurring</h1>
-        <div className="flex items-center gap-2">
-          {dueCount > 0 && (
-            <Button onClick={postNow} disabled={posting}>
-              <Play className="size-4" /> Post due now ({dueCount})
+      <PageHeader
+        icon={navIcon("/recurring")}
+        title="Recurring"
+        actions={
+          <>
+            {dueCount > 0 && (
+              <Button onClick={postNow} disabled={posting}>
+                <Play className="size-4" /> Post due now ({dueCount})
+              </Button>
+            )}
+            <Button
+              variant={dueCount > 0 ? "outline" : "default"}
+              onClick={() => setDialog({ open: true, rule: null })}
+            >
+              <Plus className="size-4" /> Add rule
             </Button>
-          )}
-          <Button
-            variant={dueCount > 0 ? "outline" : "default"}
-            onClick={() => setDialog({ open: true, rule: null })}
-          >
-            <Plus className="size-4" /> Add rule
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
       <p className="text-sm text-muted-foreground">
         Rules with auto-post enabled also post themselves nightly. Editing a rule does not touch
         already posted entries.

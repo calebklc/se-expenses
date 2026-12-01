@@ -38,6 +38,7 @@ import {
   splitsToPercents,
   type EntryDraft,
 } from "@/components/entry-form";
+import { PageHeader } from "@/components/page-header";
 import { SearchableSelect } from "@/components/searchable-select";
 import { TYPE_ICON, TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
 import { entriesToCsv, type ExportRow } from "@/lib/csv";
@@ -54,6 +55,7 @@ import {
   useLedger,
   useProjects,
 } from "@/lib/queries";
+import { navIcon } from "@/lib/nav";
 import { client } from "@/lib/trailbase";
 import type { EntryRow } from "@/lib/types";
 import { humanError } from "@/lib/errors";
@@ -225,17 +227,20 @@ function EntriesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Entries</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportCsv}>
-            <Download className="size-4" /> Export CSV
-          </Button>
-          <Button onClick={() => setDialog({ open: true, entry: null, clone: false })}>
-            <Plus className="size-4" /> Add entry
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={navIcon("/entries")}
+        title="Entries"
+        actions={
+          <>
+            <Button variant="outline" onClick={exportCsv}>
+              <Download className="size-4" /> Export CSV
+            </Button>
+            <Button onClick={() => setDialog({ open: true, entry: null, clone: false })}>
+              <Plus className="size-4" /> Add entry
+            </Button>
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <Select

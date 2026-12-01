@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowRight, FolderPlus } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { Bar, BarChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/page-header";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
@@ -18,6 +19,7 @@ import { TYPE_ICON } from "@/components/type-icon";
 import { iconTone } from "@/lib/icon-color";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeDashboard, signal } from "@/lib/pnl";
+import { navIcon } from "@/lib/nav";
 import { useCategories, useLedger } from "@/lib/queries";
 import { UNASSIGNED } from "@/lib/presets";
 import { PIE_COLORS } from "@/lib/chart-palette";
@@ -123,10 +125,11 @@ function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">All time · amounts in {primary}</p>
-      </div>
+      <PageHeader
+        icon={navIcon("/dashboard")}
+        title="Dashboard"
+        description={`All time · amounts in ${primary}`}
+      />
 
       {/* Net first — it is the answer this app exists to give. */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

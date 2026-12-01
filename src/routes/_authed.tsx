@@ -1,17 +1,7 @@
 import { Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Icon } from "@iconify/react";
-import {
-  CalendarClock,
-  Folder,
-  KeyRound,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Receipt,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
+import { KeyRound, LogOut, Menu } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -28,6 +18,7 @@ import { UserProvider, useUser } from "@/components/auth-provider";
 import { ChangePasswordForm } from "@/components/change-password";
 import { useBootstrap } from "@/lib/bootstrap";
 import { currencyIcon } from "@/lib/currency";
+import { NAV_ITEMS } from "@/lib/nav";
 import { useSettings } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 
@@ -39,16 +30,6 @@ export const Route = createFileRoute("/_authed")({
   },
   component: AuthedLayout,
 });
-
-type NavPath = "/dashboard" | "/projects" | "/entries" | "/recurring" | "/settings";
-
-const NAV_ITEMS: { to: NavPath; label: string; icon: LucideIcon }[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/projects", label: "Projects", icon: Folder },
-  { to: "/entries", label: "Entries", icon: Receipt },
-  { to: "/recurring", label: "Recurring", icon: CalendarClock },
-  { to: "/settings", label: "Settings", icon: Settings },
-];
 
 function AuthedLayout() {
   return (

@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, RefreshCw, RotateCcw, Trash2, Pencil } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +49,7 @@ import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { iconTone } from "@/lib/icon-color";
 import { useUser } from "@/components/auth-provider";
 import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
+import { navIcon } from "@/lib/nav";
 import { client, userId } from "@/lib/trailbase";
 import {
   useCategories,
@@ -67,7 +69,7 @@ export const Route = createFileRoute("/_authed/settings")({
 function SettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <PageHeader icon={navIcon("/settings")} title="Settings" />
       <Tabs defaultValue="currency">
         <TabsList>
           <TabsTrigger value="currency">Currency</TabsTrigger>

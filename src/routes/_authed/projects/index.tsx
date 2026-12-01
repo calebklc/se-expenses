@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { MoreHorizontal, Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import {
@@ -23,6 +24,7 @@ import { ProjectDialog } from "@/components/project-dialog";
 import { ProjectIcon, SignalLabel, StatusBadge } from "@/components/signal-badge";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeProjectPnL } from "@/lib/pnl";
+import { navIcon } from "@/lib/nav";
 import { useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow } from "@/lib/types";
@@ -73,12 +75,15 @@ function ProjectsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Projects</h1>
-        <Button onClick={() => setDialog({ open: true, project: null })}>
-          <Plus className="size-4" /> New project
-        </Button>
-      </div>
+      <PageHeader
+        icon={navIcon("/projects")}
+        title="Projects"
+        actions={
+          <Button onClick={() => setDialog({ open: true, project: null })}>
+            <Plus className="size-4" /> New project
+          </Button>
+        }
+      />
 
       {projects.length === 0 && (
         <Card>
