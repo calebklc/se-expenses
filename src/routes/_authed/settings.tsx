@@ -206,7 +206,12 @@ function RatesTab() {
         <TableBody>
           {sorted.map((r) => (
             <TableRow key={r.id}>
-              <TableCell className="font-medium">{r.currency}</TableCell>
+              <TableCell className="font-medium">
+                <span className="flex items-center gap-2">
+                  <Icon icon={currencyIcon(r.currency)} className="size-4 shrink-0 rounded-[2px]" />
+                  {r.currency}
+                </span>
+              </TableCell>
               <TableCell>
                 <RateInput
                   value={r.rate}
