@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { Wallet } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -43,9 +43,7 @@ function LoginPage() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-gradient-to-b from-primary/10 via-background to-background p-6">
       <div className="flex items-center gap-3">
-        <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-          <Wallet className="size-6" />
-        </span>
+        <BrandMark className="size-11 shadow-lg shadow-primary/25" />
         <span className="text-2xl font-semibold">SE Expenses</span>
       </div>
       <Card className="w-full max-w-sm shadow-xl shadow-primary/5">

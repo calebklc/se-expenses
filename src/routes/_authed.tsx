@@ -10,9 +10,9 @@ import {
   Menu,
   Receipt,
   Settings,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
@@ -66,9 +66,7 @@ function Shell() {
     <div className="flex min-h-svh">
       <aside className="hidden w-52 flex-col gap-1 border-r bg-sidebar p-3 md:flex">
         <div className="mb-2 flex items-center gap-2 px-2 py-1 font-medium">
-          <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm shadow-primary/30">
-            <Wallet className="size-4" />
-          </span>
+          <BrandMark variant="flat" className="shadow-sm shadow-primary/30" />
           SE Expenses
         </div>
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
