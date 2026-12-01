@@ -66,8 +66,11 @@ export function IconPicker({ value, onChange, label }: IconPickerProps) {
           />
         }
       >
-        <Icon icon={value ?? "lucide:image"} className="size-5" />
-        <span className="truncate">{value ?? (label ? `Pick ${label} icon` : "Pick an icon")}</span>
+        <Icon icon={value ?? "lucide:image"} className="size-5 shrink-0" />
+        {/* Just the icon's own name; the collection prefix is noise. Full id stays in grid tooltips. */}
+        <span className="truncate text-muted-foreground">
+          {value ? value.split(":").pop() : label ? `Pick ${label} icon` : "Pick an icon"}
+        </span>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>

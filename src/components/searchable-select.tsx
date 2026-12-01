@@ -55,7 +55,7 @@ export function SearchableSelect({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className={`justify-between font-normal ${className ?? ""}`}
+            className={`w-full justify-between font-normal ${className ?? ""}`}
           />
         }
       >

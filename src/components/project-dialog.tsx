@@ -19,8 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { IconPicker } from "@/components/icon-picker";
-import { createRecord } from "@/lib/queries";
-import { useInvalidateAll } from "@/lib/queries";
+import { createRecord, useInvalidateAll, useSettings } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow, ProjectStatus } from "@/lib/types";
 
@@ -41,6 +40,8 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
   );
   const [busy, setBusy] = useState(false);
   const invalidate = useInvalidateAll();
+  const settings = useSettings();
+  const primary = settings.data?.primary_currency ?? "USD";
 
   async function save() {
     if (!name.trim()) return;
@@ -116,7 +117,7 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
                 value={status}
                 onValueChange={(v) => v && setStatus(v as ProjectStatus)}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -127,7 +128,7 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="p-budget">Budget (primary currency)</Label>
+              <Label htmlFor="p-budget">Budget ({primary})</Label>
               <Input
                 id="p-budget"
                 type="number"

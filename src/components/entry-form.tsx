@@ -118,7 +118,7 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
               onChange({ ...draft, type: v as EntryType, category: null });
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
