@@ -40,6 +40,7 @@ function project(over: Partial<ProjectRow>): ProjectRow {
     color: null,
     status: "active",
     budget_amount: null,
+    sort_order: 0,
     created: 0,
     updated: 0,
     ...over,

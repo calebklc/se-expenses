@@ -26,6 +26,7 @@ import { formatMoney } from "@/lib/money";
 import { budgetState, computeProjectPnL } from "@/lib/pnl";
 import { navIcon } from "@/lib/nav";
 import { useInvalidateAll, useLedger } from "@/lib/queries";
+import { sortProjects } from "@/lib/project-order";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow } from "@/lib/types";
 import { humanError } from "@/lib/errors";
@@ -54,7 +55,7 @@ function ProjectsPage() {
     );
   }
 
-  const projects = ledger.projects.data ?? [];
+  const projects = sortProjects(ledger.projects.data ?? []);
   const pnl = computeProjectPnL(
     ledger.entries.data ?? [],
     ledger.splits.data ?? [],

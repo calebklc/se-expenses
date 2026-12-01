@@ -24,6 +24,7 @@ import { DEFAULT_RATES } from "@/lib/fx";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { evenPercents, normalizeToHundred, splitShares } from "@/lib/split";
 import { createRecord, useCategories, useInvalidateAll, useProjects } from "@/lib/queries";
+import { sortProjects } from "@/lib/project-order";
 import type { EntryType, ProjectRow, SplitTarget } from "@/lib/types";
 
 export interface EntryDraft {
@@ -369,7 +370,7 @@ export function ProjectSplitEditor({
   // Archived projects drop out of the picker but stay visible when the entry already
   // splits into them, so editing an old entry never silently drops a split.
   const assigned = new Set(draft.splits.map((s) => s.project));
-  const list: ProjectRow[] = (projects.data ?? []).filter(
+  const list: ProjectRow[] = sortProjects(projects.data ?? []).filter(
     (p) => p.status !== "archived" || assigned.has(p.id),
   );
   const effective = convertAmount(

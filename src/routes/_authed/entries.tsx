@@ -56,6 +56,7 @@ import {
   useProjects,
 } from "@/lib/queries";
 import { navIcon } from "@/lib/nav";
+import { sortProjects } from "@/lib/project-order";
 import { client } from "@/lib/trailbase";
 import type { EntryRow } from "@/lib/types";
 import { humanError } from "@/lib/errors";
@@ -265,7 +266,7 @@ function EntriesPage() {
           className="w-auto"
           options={[
             { value: NO_FILTER, label: "All projects", icon: "lucide:folders" },
-            ...(projects.data ?? [])
+            ...sortProjects(projects.data ?? [])
               // Archived projects stay listed while actually selected, so the trigger
               // never falls back to a bare id.
               .filter((p) => p.status !== "archived" || p.id === filters.project)

@@ -10,6 +10,7 @@ export interface ProjectRow {
   color: string | null;
   status: ProjectStatus;
   budget_amount: number | null;
+  sort_order: number;
   created: number;
   updated: number;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, RefreshCw, RotateCcw, Trash2, Pencil } from "lucide-react";
+import { Plus, RefreshCw, RotateCcw, Trash2, Pencil, ArrowUp, ArrowDown } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
@@ -52,6 +52,7 @@ import { iconTone } from "@/lib/icon-color";
 import { useUser } from "@/components/auth-provider";
 import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
 import { navIcon } from "@/lib/nav";
+import { sortProjects } from "@/lib/project-order";
 import { client, userId } from "@/lib/trailbase";
 import {
   useCategories,
@@ -494,9 +495,46 @@ function ProjectsTab() {
     }
   }
 
+  /** Rewrites `sort_order` from the given id sequence, touching only rows that changed. */
+  async function commitOrder(rows: ProjectRow[]) {
+    try {
+      await Promise.all(
+        rows.flatMap((p, i) =>
+          p.sort_order === i ? [] : [client.records("projects").update(p.id, { sort_order: i })],
+        ),
+      );
+      invalidate();
+    } catch (err) {
+      toast.error(humanError(err));
+    }
+  }
+
+  function move(from: number, to: number) {
+    if (to < 0 || to >= list.length) return;
+    const rows = [...list];
+    const [moved] = rows.splice(from, 1);
+    rows.splice(to, 0, moved);
+    return commitOrder(rows);
+  }
+
   if (projects.isPending) return <Skeleton className="h-64 w-full" />;
 
-  const list = projects.data ?? [];
+  const list = sortProjects(projects.data ?? []);
+
+  /** Back to 0 everywhere restores the API order (newest first). */
+  async function resetOrder() {
+    const moved = list.filter((p) => p.sort_order !== 0);
+    if (moved.length === 0) return;
+    try {
+      await Promise.all(
+        moved.map((p) => client.records("projects").update(p.id, { sort_order: 0 })),
+      );
+      invalidate();
+      toast.success("Order reset — newest first");
+    } catch (err) {
+      toast.error(humanError(err));
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -517,11 +555,23 @@ function ProjectsTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Project status</CardTitle>
+          <CardTitle>Projects</CardTitle>
           <CardDescription>
-            Archived projects drop out of the entry split picker and the Entries filter, so they
-            stop competing for attention.
+            Order decides how projects appear on the Projects page and in the pickers; Reset puts
+            them back newest-first. Archived projects drop out of the entry split picker and the
+            Entries filter, so they stop competing for attention.
           </CardDescription>
+          <CardAction>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs"
+              onClick={resetOrder}
+              disabled={list.length < 2}
+            >
+              <RotateCcw className="size-3.5" /> Reset order
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent>
           {list.length === 0 ? (
@@ -532,14 +582,39 @@ function ProjectsTab() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-16">Order</TableHead>
                   <TableHead>Project</TableHead>
                   <TableHead className="w-48">Status</TableHead>
                   <TableHead className="w-10" />
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {list.map((p) => (
+                {list.map((p, i) => (
                   <TableRow key={p.id}>
+                    <TableCell>
+                      <div className="flex gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                          aria-label={`Move ${p.name} up`}
+                          disabled={i === 0}
+                          onClick={() => move(i, i - 1)}
+                        >
+                          <ArrowUp className="size-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7"
+                          aria-label={`Move ${p.name} down`}
+                          disabled={i === list.length - 1}
+                          onClick={() => move(i, i + 1)}
+                        >
+                          <ArrowDown className="size-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
                     <TableCell>
                       <span className="flex items-center gap-2">
                         <span

@@ -20,7 +20,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { IconPicker } from "@/components/icon-picker";
 import { STATUS_LABEL, StatusGlyph } from "@/components/signal-badge";
-import { createRecord, useInvalidateAll, useSettings } from "@/lib/queries";
+import { createRecord, useInvalidateAll, useProjects, useSettings } from "@/lib/queries";
+import { nextSortOrder } from "@/lib/project-order";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow, ProjectStatus } from "@/lib/types";
 import { humanError } from "@/lib/errors";
@@ -34,6 +35,8 @@ interface ProjectDialogProps {
 export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProps) {
   const invalidate = useInvalidateAll();
   const settings = useSettings();
+  // New projects append after whatever the user has already ordered.
+  const allProjects = useProjects().data ?? [];
   const primary = settings.data?.primary_currency ?? "USD";
   // Creating a project inherits the preferred starting status (Settings → Projects).
   const defaultStatus = settings.data?.default_project_status ?? "active";
@@ -76,7 +79,7 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
     };
     try {
       if (project) await client.records("projects").update(project.id, fields);
-      else await createRecord("projects", fields);
+      else await createRecord("projects", { ...fields, sort_order: nextSortOrder(allProjects) });
       invalidate();
       toast.success(project ? "Project updated" : "Project created");
       onOpenChange(false);
