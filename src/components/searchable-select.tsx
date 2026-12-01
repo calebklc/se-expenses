@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Command,
   CommandEmpty,
@@ -57,7 +58,8 @@ export function SearchableSelect({
             variant="outline"
             role="combobox"
             aria-expanded={open}
-            className={`w-full justify-between font-normal ${className ?? ""}`}
+            title={selected?.label}
+            className={cn("w-full justify-between font-normal", className)}
           />
         }
       >
@@ -79,7 +81,10 @@ export function SearchableSelect({
         )}
         <ChevronsUpDown className="ml-1 size-4 shrink-0 opacity-50" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-(--anchor-width) gap-0 p-0">
+      <PopoverContent
+        align="start"
+        className="w-auto max-w-[min(28rem,90vw)] min-w-(--anchor-width) gap-0 p-0"
+      >
         <Command>
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
@@ -102,7 +107,7 @@ export function SearchableSelect({
                       style={o.color ? { color: o.color } : undefined}
                     />
                   )}
-                  <span className="flex-1 truncate">{o.label}</span>
+                  <span className="flex-1 truncate whitespace-nowrap">{o.label}</span>
                   <Check
                     className={o.value === value ? "size-4 opacity-100" : "size-4 opacity-0"}
                   />

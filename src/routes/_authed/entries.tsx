@@ -242,7 +242,7 @@ function EntriesPage() {
           value={filters.type}
           onValueChange={(v) => v && setFilters({ ...filters, type: v })}
         >
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-auto">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -252,7 +252,7 @@ function EntriesPage() {
           </SelectContent>
         </Select>
         <SearchableSelect
-          className="w-40"
+          className="w-auto"
           options={[
             { value: NO_FILTER, label: "All projects", icon: "lucide:folders" },
             ...(projects.data ?? []).map((p) => ({
@@ -266,7 +266,7 @@ function EntriesPage() {
           searchPlaceholder="Search project…"
         />
         <SearchableSelect
-          className="w-40"
+          className="w-auto"
           options={[
             { value: NO_FILTER, label: "All categories", icon: "lucide:list" },
             { value: "none", label: "Uncategorized", icon: "lucide:ban" },
@@ -282,7 +282,7 @@ function EntriesPage() {
           searchPlaceholder="Search category…"
         />
         <SearchableSelect
-          className="w-32"
+          className="w-auto"
           options={[
             { value: NO_FILTER, label: "All tags", icon: "lucide:tags" },
             ...allTags.map((t) => ({ value: t, label: `#${t}`, icon: "lucide:tag" })),
