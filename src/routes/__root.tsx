@@ -13,6 +13,10 @@ const queryClient = new QueryClient({
   },
 });
 
+// Browsers cache favicons outside the normal HTTP cache; bump this when the icon
+// set changes so returning visitors actually pick the new one up.
+const ICON_VER = 2;
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -55,18 +59,18 @@ export const Route = createRootRoute({
     links: [
       {
         rel: "icon",
-        href: "/favicon.ico",
+        href: `/favicon.ico?v=${ICON_VER}`,
         sizes: "16x16 32x32 48x48",
       },
       {
         rel: "icon",
         type: "image/png",
-        href: "/logo192.png",
+        href: `/logo192.png?v=${ICON_VER}`,
         sizes: "192x192",
       },
       {
         rel: "apple-touch-icon",
-        href: "/apple-touch-icon.png",
+        href: `/apple-touch-icon.png?v=${ICON_VER}`,
       },
       {
         rel: "manifest",
