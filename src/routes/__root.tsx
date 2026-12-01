@@ -2,6 +2,7 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
 
 import { UserProvider } from "@/components/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -16,6 +17,10 @@ const queryClient = new QueryClient({
 // Browsers cache favicons outside the normal HTTP cache; bump this when the icon
 // set changes so returning visitors actually pick the new one up.
 const ICON_VER = 2;
+
+// next-themes writes this key; the inline script below reads it before first paint.
+const THEME_KEY = "se-expenses-theme";
+const themeInit = `(function(){try{var t=localStorage.getItem("${THEME_KEY}")||"system";var d=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -81,6 +86,7 @@ export const Route = createRootRoute({
         href: appCss,
       },
     ],
+    scripts: [{ children: themeInit }],
   }),
   notFoundComponent: () => (
     <main className="container mx-auto p-4 pt-16">
@@ -93,15 +99,23 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        <QueryClientProvider client={queryClient}>
-          <UserProvider>{children}</UserProvider>
-          <Toaster position="bottom-right" richColors closeButton />
-        </QueryClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          storageKey={THEME_KEY}
+          disableTransitionOnChange
+        >
+          <QueryClientProvider client={queryClient}>
+            <UserProvider>{children}</UserProvider>
+            <Toaster position="bottom-right" richColors closeButton />
+          </QueryClientProvider>
+        </ThemeProvider>
         {import.meta.env.DEV && (
           <TanStackDevtools
             config={{

@@ -46,6 +46,7 @@ import { ProjectDialog } from "@/components/project-dialog";
 import { ProjectIcon, STATUS_LABEL, StatusGlyph } from "@/components/signal-badge";
 import { SearchableSelect } from "@/components/searchable-select";
 import { TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
+import { ThemeButtons } from "@/components/theme-picker";
 import { ChangePasswordForm } from "@/components/change-password";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { iconTone } from "@/lib/icon-color";
@@ -80,6 +81,7 @@ function SettingsPage() {
           <TabsTrigger value="rates">Exchange rates</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
+          <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="account">Account</TabsTrigger>
         </TabsList>
         <TabsContent value="currency" className="pt-4">
@@ -93,6 +95,9 @@ function SettingsPage() {
         </TabsContent>
         <TabsContent value="projects" className="pt-4">
           <ProjectsTab />
+        </TabsContent>
+        <TabsContent value="appearance" className="pt-4">
+          <AppearanceTab />
         </TabsContent>
         <TabsContent value="account" className="pt-4">
           <AccountTab />
@@ -660,6 +665,23 @@ function ProjectsTab() {
         onOpenChange={(o) => setEditing((d) => ({ ...d, open: o }))}
       />
     </div>
+  );
+}
+
+function AppearanceTab() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Theme</CardTitle>
+        <CardDescription>
+          System follows your OS setting; Light and Dark pin it. Charts, badges and the sidebar all
+          re-tint from the same tokens.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ThemeButtons />
+      </CardContent>
+    </Card>
   );
 }
 

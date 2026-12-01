@@ -6,6 +6,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { ThemeMenuButton } from "@/components/theme-picker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -97,6 +98,7 @@ function TopBar() {
         />
         {settings.data?.primary_currency ?? "USD"}
       </span>
+      <ThemeMenuButton />
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="gap-2" />}>
           <span className="max-w-32 truncate">{user?.username ?? user?.id ?? "?"}</span>

@@ -139,8 +139,13 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Native widgets (date inputs, scrollbars, select popovers) must follow the theme. */
   html {
     @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
 }
 
