@@ -5,7 +5,14 @@ import { Icon } from "@iconify/react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -268,11 +275,13 @@ function CategoriesTab() {
     const [editing, setEditing] = useState<CategoryRow | "new" | null>(null);
     return (
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>{title}</CardTitle>
-          <Button size="sm" onClick={() => setEditing("new")}>
-            <Plus className="size-4" /> Add
-          </Button>
+          <CardAction className="self-center">
+            <Button size="sm" onClick={() => setEditing("new")}>
+              <Plus className="size-4" /> Add
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent>
           <Table>

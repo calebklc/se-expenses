@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, FolderPlus } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { Bar, BarChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   ChartContainer,
   ChartLegend,
@@ -267,11 +267,13 @@ function DashboardPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>Projects</CardTitle>
-          <Button render={<Link to="/projects" />} variant="ghost" size="sm" className="text-xs">
-            All projects <ArrowRight className="size-3.5" />
-          </Button>
+          <CardAction className="self-center">
+            <Button render={<Link to="/projects" />} variant="ghost" size="sm" className="text-xs">
+              All projects <ArrowRight className="size-3.5" />
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent className="space-y-1">
           {projectRows.map(({ p, net, over }) => (
@@ -309,11 +311,13 @@ function DashboardPage() {
       </Card>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between">
+        <CardHeader>
           <CardTitle>Recent entries</CardTitle>
-          <Button render={<Link to="/entries" />} variant="ghost" size="sm" className="text-xs">
-            View all <ArrowRight className="size-3.5" />
-          </Button>
+          <CardAction className="self-center">
+            <Button render={<Link to="/entries" />} variant="ghost" size="sm" className="text-xs">
+              View all <ArrowRight className="size-3.5" />
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent className="space-y-2">
           {recent.map((e) => {
