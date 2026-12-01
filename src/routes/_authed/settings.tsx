@@ -49,6 +49,7 @@ import {
   useSettings,
 } from "@/lib/queries";
 import type { CategoryRow, EntryType } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/settings")({
   component: SettingsPage,
@@ -95,7 +96,7 @@ function CurrencyTab() {
       invalidate();
       toast.success(`Primary currency set to ${currency}`);
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
     }
   }
 
@@ -139,7 +140,7 @@ function RatesTab() {
       await client.records("currency_rates").update(id, fields);
       invalidate();
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
     }
   }
 
@@ -354,7 +355,7 @@ function CategoryDialog({
       toast.success(category ? "Category updated" : "Category created");
       onOpenChange(false);
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
       setBusy(false);
     }
   }
@@ -398,7 +399,11 @@ function CategoryDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={save} disabled={busy || !name.trim()}>
+          <Button
+            onClick={save}
+            disabled={busy || !name.trim()}
+            title={busy || !name.trim() ? "A category name is required" : undefined}
+          >
             {busy ? "Saving…" : "Save"}
           </Button>
         </DialogFooter>

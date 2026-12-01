@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Wallet } from "lucide-react";
-import { FetchError } from "trailbase";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { client } from "@/lib/trailbase";
+import { humanAuthError } from "@/lib/errors";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -35,7 +35,7 @@ function LoginPage() {
       await client.login(username, password);
       navigate({ to: "/dashboard", replace: true });
     } catch (err) {
-      setError(err instanceof FetchError ? err.msg : String(err));
+      setError(humanAuthError(err));
       setBusy(false);
     }
   }

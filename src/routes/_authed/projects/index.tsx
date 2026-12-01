@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { MoreHorizontal, Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { budgetState, computeProjectPnL } from "@/lib/pnl";
 import { useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/projects/")({
   component: ProjectsPage,
@@ -34,7 +35,6 @@ export const Route = createFileRoute("/_authed/projects/")({
 
 function ProjectsPage() {
   const ledger = useLedger();
-  const navigate = useNavigate();
   const [dialog, setDialog] = useState<{ open: boolean; project: ProjectRow | null }>({
     open: false,
     project: null,
@@ -67,7 +67,7 @@ function ProjectsPage() {
       toast.success(`Deleted "${p.name}" and its project links`);
       setDeleting(null);
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
     }
   }
 
@@ -100,77 +100,83 @@ function ProjectsPage() {
           const expense = pnl.get(p.id)?.expense ?? 0;
           const over = budgetState(p, pnl.get(p.id)) === "over";
           return (
-            <Card
+            <Link
               key={p.id}
-              className="relative cursor-pointer transition-colors hover:border-primary/40"
-              onClick={() => navigate({ to: "/projects/$projectId", params: { projectId: p.id } })}
+              to="/projects/$projectId"
+              params={{ projectId: p.id }}
+              className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <CardHeader className="pb-2">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex items-center gap-2 font-medium">
-                    <span
-                      className="flex size-8 items-center justify-center rounded-md"
-                      style={{
-                        backgroundColor: `${p.color ?? "#6366f1"}22`,
-                        color: p.color ?? "#6366f1",
-                      }}
-                    >
-                      <ProjectIcon icon={p.icon} />
+              <Card className="relative h-full transition-colors hover:border-primary/40">
+                <CardHeader className="pb-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="flex items-center gap-2 font-medium">
+                      <span
+                        className="flex size-8 items-center justify-center rounded-md"
+                        style={{
+                          backgroundColor: `${p.color ?? "#6366f1"}22`,
+                          color: p.color ?? "#6366f1",
+                        }}
+                      >
+                        <ProjectIcon icon={p.icon} />
+                      </span>
+                      <span className="max-w-40 truncate">{p.name}</span>
                     </span>
-                    <span className="max-w-40 truncate">{p.name}</span>
-                  </span>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8"
-                          onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                        />
-                      }
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setDialog({ open: true, project: p })}>
-                        <Pencil className="size-4" /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => setDeleting(p)}>
-                        <Trash2 className="size-4 text-destructive" /> Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-                <div className="mt-2 w-fit">
-                  <StatusBadge status={p.status} />
-                </div>
-              </CardHeader>
-              <CardFooter className="flex-col items-start gap-1">
-                <div className="text-sm text-muted-foreground">Net P&L</div>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-semibold">
-                    {formatMoney(net, ledger.primary)}
-                  </span>
-                  <SignalLabel net={net} />
-                </div>
-                {p.budget_amount != null && (
-                  <div className="mt-1 w-full space-y-1">
-                    <Progress
-                      value={Math.min(100, (expense / p.budget_amount) * 100)}
-                      className={over ? "[&>div]:bg-red-500" : ""}
-                    />
-                    <p
-                      className={`text-xs ${over ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}`}
-                    >
-                      {formatMoney(expense, ledger.primary)} of{" "}
-                      {formatMoney(p.budget_amount, ledger.primary)} budget
-                      {over && " — over budget!"}
-                    </p>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-8"
+                            onClick={(e: React.MouseEvent) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                          />
+                        }
+                      >
+                        <MoreHorizontal className="size-4" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => setDialog({ open: true, project: p })}>
+                          <Pencil className="size-4" /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setDeleting(p)}>
+                          <Trash2 className="size-4 text-destructive" /> Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                )}
-              </CardFooter>
-            </Card>
+                  <div className="mt-2 w-fit">
+                    <StatusBadge status={p.status} />
+                  </div>
+                </CardHeader>
+                <CardFooter className="flex-col items-start gap-1">
+                  <div className="text-sm text-muted-foreground">Net P&L</div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-lg font-semibold">
+                      {formatMoney(net, ledger.primary)}
+                    </span>
+                    <SignalLabel net={net} />
+                  </div>
+                  {p.budget_amount != null && (
+                    <div className="mt-1 w-full space-y-1">
+                      <Progress
+                        value={Math.min(100, (expense / p.budget_amount) * 100)}
+                        className={over ? "[&>div]:bg-red-500" : ""}
+                      />
+                      <p
+                        className={`text-xs ${over ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}`}
+                      >
+                        {formatMoney(expense, ledger.primary)} of{" "}
+                        {formatMoney(p.budget_amount, ledger.primary)} budget
+                        {over && " — over budget!"}
+                      </p>
+                    </div>
+                  )}
+                </CardFooter>
+              </Card>
+            </Link>
           );
         })}
       </div>

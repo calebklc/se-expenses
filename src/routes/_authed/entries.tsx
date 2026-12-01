@@ -55,6 +55,7 @@ import {
 } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { EntryRow } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/entries")({
   component: EntriesPage,
@@ -215,14 +216,14 @@ function EntriesPage() {
       await client.records("entries").delete(id);
       invalidate();
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
     }
   }
 
   if (ledger.loading) return <Skeleton className="mx-auto h-96 max-w-5xl" />;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Entries</h1>
         <div className="flex gap-2">
@@ -348,7 +349,7 @@ function EntriesPage() {
                   />
                   <span className="truncate">{r.title}</span>
                   {r.recurring && (
-                    <Badge variant="outline" className="shrink-0 text-[10px]">
+                    <Badge variant="outline" className="shrink-0 text-xs">
                       recurring
                     </Badge>
                   )}
@@ -393,7 +394,7 @@ function EntriesPage() {
                     <Badge
                       key={p.project}
                       variant="outline"
-                      className="text-[11px]"
+                      className="text-xs"
                       title={formatMoney(p.shareAmount, ledger.primary)}
                     >
                       {p.name} {Math.round(p.pct * 100)}%
@@ -407,7 +408,7 @@ function EntriesPage() {
               <TableCell>
                 <div className="flex max-w-40 flex-wrap gap-1">
                   {r.tagList.map((t) => (
-                    <Badge key={t} variant="secondary" className="text-[11px]">
+                    <Badge key={t} variant="secondary" className="text-xs">
                       #{t}
                     </Badge>
                   ))}
@@ -553,7 +554,7 @@ function EntryDialog({
       invalidate();
       onClose();
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
       setBusy(false);
     }
   }
@@ -579,6 +580,11 @@ function EntryDialog({
           <Button
             onClick={save}
             disabled={busy || !draft.title.trim() || !(Number(draft.amount) > 0)}
+            title={
+              busy || !draft.title.trim() || !(Number(draft.amount) > 0)
+                ? "Add a title and a positive amount to save"
+                : undefined
+            }
           >
             {busy ? "Saving…" : "Save entry"}
           </Button>

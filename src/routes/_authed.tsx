@@ -7,6 +7,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LogOut,
+  Menu,
   Receipt,
   Settings,
   Wallet,
@@ -106,8 +107,9 @@ function TopBar() {
   }
 
   return (
-    <header className="flex h-12 items-center justify-end gap-3 border-b px-4">
-      <span className="flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium">
+    <header className="flex h-12 items-center gap-3 border-b px-4">
+      <MobileNav />
+      <span className="ml-auto flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium">
         <Icon
           icon={currencyIcon(settings.data?.primary_currency ?? "USD")}
           className="size-3.5 rounded-[2px]"
@@ -134,5 +136,24 @@ function TopBar() {
         </DialogContent>
       </Dialog>
     </header>
+  );
+}
+
+function MobileNav() {
+  return (
+    <div className="md:hidden">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="size-8" />}>
+          <Menu className="size-5" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-44">
+          {NAV_ITEMS.map(({ to, label, icon: Ic }) => (
+            <DropdownMenuItem key={to} render={<Link to={to} />}>
+              <Ic className="size-4" /> {label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

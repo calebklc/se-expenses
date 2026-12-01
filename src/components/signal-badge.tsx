@@ -51,12 +51,12 @@ export function StatusBadge({
   const { label, icon: Ic, tone, dot } = STATUS_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase ring-1 ${tone} ${className ?? ""}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide uppercase ring-1 ${tone} ${className ?? ""}`}
     >
       <span className="relative flex size-2">
         {status === "active" && pulse && (
           <span
-            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dot}`}
+            className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 motion-reduce:animate-none ${dot}`}
           />
         )}
         <span className={`relative inline-flex size-2 rounded-full ${dot}`} />

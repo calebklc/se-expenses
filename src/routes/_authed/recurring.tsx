@@ -48,6 +48,7 @@ import {
 import { client } from "@/lib/trailbase";
 import type { Interval } from "@/lib/recurring";
 import type { RecurringRuleRow, SplitTarget } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/recurring")({
   component: RecurringPage,
@@ -209,7 +210,7 @@ function RecurringPage() {
                 <TableCell>
                   <div className="flex max-w-44 flex-wrap gap-1">
                     {sp.map((s) => (
-                      <Badge key={s.project} variant="outline" className="text-[11px]">
+                      <Badge key={s.project} variant="outline" className="text-xs">
                         {projectName.get(s.project) ?? "?"}{" "}
                         {spSum > 0 ? Math.round((s.weight / spSum) * 100) : 0}%
                       </Badge>
@@ -349,12 +350,12 @@ function BackfillDialog({ rule, onClose }: { rule: RecurringRuleRow; onClose: ()
             {missing.length > 0 && (
               <div className="flex max-h-40 flex-wrap gap-1 overflow-y-auto">
                 {missing.slice(0, 48).map((d) => (
-                  <Badge key={d} variant="secondary" className="font-mono text-[11px]">
+                  <Badge key={d} variant="secondary" className="font-mono text-xs">
                     {d}
                   </Badge>
                 ))}
                 {missing.length > 48 && (
-                  <Badge variant="outline" className="text-[11px]">
+                  <Badge variant="outline" className="text-xs">
                     +{missing.length - 48} more
                   </Badge>
                 )}
@@ -423,7 +424,7 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
       toast.success(rule ? "Rule updated" : "Rule created");
       onClose();
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
       setBusy(false);
     }
   }
@@ -492,6 +493,11 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
           <Button
             onClick={save}
             disabled={busy || !draft.title.trim() || !(Number(draft.amount) > 0)}
+            title={
+              busy || !draft.title.trim() || !(Number(draft.amount) > 0)
+                ? "Add a title and a positive amount to save"
+                : undefined
+            }
           >
             {busy ? "Saving…" : "Save rule"}
           </Button>

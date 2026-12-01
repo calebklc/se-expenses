@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { FetchError } from "trailbase";
 import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { client } from "@/lib/trailbase";
+import { humanError } from "@/lib/errors";
 
 export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
   const [current, setCurrent] = useState("");
@@ -22,7 +22,7 @@ export function ChangePasswordForm({ onDone }: { onDone: () => void }) {
       });
       onDone();
     } catch (err) {
-      setError(err instanceof FetchError ? err.msg : String(err));
+      setError(humanError(err));
       setBusy(false);
     }
   }

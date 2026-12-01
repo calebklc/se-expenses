@@ -36,6 +36,7 @@ import { budgetState, computeProjectPnL, signal, type Signal } from "@/lib/pnl";
 import { useCategories, useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectStatus } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 export const Route = createFileRoute("/_authed/projects/$projectId")({
   component: ProjectDetailPage,
@@ -137,12 +138,12 @@ function ProjectDetailPage() {
       await client.records("projects").update(project!.id, { status });
       invalidate();
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
     }
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Link to="/projects" className="text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-5" />
@@ -205,7 +206,7 @@ function ProjectDetailPage() {
           <div className={`font-mono text-xl font-bold ${VERDICT[sig].text}`}>
             {formatMoney(pnl.net, primary)}
           </div>
-          <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+          <div className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             net so far
           </div>
         </div>

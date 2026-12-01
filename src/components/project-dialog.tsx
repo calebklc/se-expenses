@@ -22,6 +22,7 @@ import { IconPicker } from "@/components/icon-picker";
 import { createRecord, useInvalidateAll, useSettings } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectRow, ProjectStatus } from "@/lib/types";
+import { humanError } from "@/lib/errors";
 
 interface ProjectDialogProps {
   project: ProjectRow | null;
@@ -61,7 +62,7 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
       toast.success(project ? "Project updated" : "Project created");
       onOpenChange(false);
     } catch (err) {
-      toast.error(String(err));
+      toast.error(humanError(err));
       setBusy(false);
     }
   }
@@ -142,7 +143,11 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={save} disabled={busy || !name.trim()}>
+          <Button
+            onClick={save}
+            disabled={busy || !name.trim()}
+            title={busy || !name.trim() ? "A project name is required" : undefined}
+          >
             {busy ? "Saving…" : "Save"}
           </Button>
         </DialogFooter>
