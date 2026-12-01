@@ -19,6 +19,8 @@ export interface SelectOption {
   icon?: string | null;
   /** Extra search terms beyond value+label. */
   keywords?: string[];
+  /** CSS color for the option icon (e.g. category tone). */
+  color?: string;
 }
 
 interface SearchableSelectProps {
@@ -63,7 +65,13 @@ export function SearchableSelect({
           renderValue(selected)
         ) : selected ? (
           <span className="flex min-w-0 items-center gap-2 truncate">
-            {selected.icon && <Icon icon={selected.icon} className="size-4 shrink-0" />}
+            {selected.icon && (
+              <Icon
+                icon={selected.icon}
+                className="size-4 shrink-0"
+                style={selected.color ? { color: selected.color } : undefined}
+              />
+            )}
             {selected.label}
           </span>
         ) : (
@@ -87,7 +95,13 @@ export function SearchableSelect({
                     setOpen(false);
                   }}
                 >
-                  {o.icon && <Icon icon={o.icon} className="size-4" />}
+                  {o.icon && (
+                    <Icon
+                      icon={o.icon}
+                      className="size-4"
+                      style={o.color ? { color: o.color } : undefined}
+                    />
+                  )}
                   <span className="flex-1 truncate">{o.label}</span>
                   <Check
                     className={o.value === value ? "size-4 opacity-100" : "size-4 opacity-0"}

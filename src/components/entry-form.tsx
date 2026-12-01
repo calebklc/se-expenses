@@ -18,6 +18,7 @@ import { DatePicker } from "@/components/date-picker";
 import { IconPicker } from "@/components/icon-picker";
 import { SearchableSelect } from "@/components/searchable-select";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
+import { iconTone } from "@/lib/icon-color";
 import { DEFAULT_RATES } from "@/lib/fx";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
@@ -268,6 +269,7 @@ function CategorySelect({
               value: c.id,
               label: c.name,
               icon: c.icon ?? "lucide:tag",
+              color: iconTone(c.id),
             })),
             { value: "__new__", label: "+ New category…", icon: "lucide:plus" },
           ]}

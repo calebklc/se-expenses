@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectIcon, SignalIcon, SignalLabel, StatusBadge } from "@/components/signal-badge";
+import { iconTone } from "@/lib/icon-color";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeDashboard } from "@/lib/pnl";
 import { useCategories, useLedger } from "@/lib/queries";
@@ -304,7 +305,10 @@ function DashboardPage() {
                     catIcon.get(e.category ?? "") ??
                     (e.type === "income" ? "lucide:trending-up" : "lucide:receipt")
                   }
-                  className="size-4 shrink-0 text-muted-foreground"
+                  className="size-4 shrink-0"
+                  style={
+                    e.icon ? undefined : e.category ? { color: iconTone(e.category) } : undefined
+                  }
                 />
                 <span className="truncate">{e.title}</span>
               </span>

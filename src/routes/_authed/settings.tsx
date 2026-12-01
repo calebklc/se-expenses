@@ -37,6 +37,7 @@ import { IconPicker } from "@/components/icon-picker";
 import { SearchableSelect } from "@/components/searchable-select";
 import { ChangePasswordForm } from "@/components/change-password";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
+import { iconTone } from "@/lib/icon-color";
 import { useUser } from "@/components/auth-provider";
 import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
 import { client, userId } from "@/lib/trailbase";
@@ -278,7 +279,11 @@ function CategoriesTab() {
               {rows.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell className="w-10">
-                    <Icon icon={c.icon ?? "lucide:tag"} className="size-5" />
+                    <Icon
+                      icon={c.icon ?? "lucide:tag"}
+                      className="size-5"
+                      style={{ color: iconTone(c.id) }}
+                    />
                   </TableCell>
                   <TableCell>{c.name}</TableCell>
                   <TableCell className="text-right">

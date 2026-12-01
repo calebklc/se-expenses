@@ -34,6 +34,7 @@ import {
 import { EntryForm, draftFromEntry, emptyDraft, type EntryDraft } from "@/components/entry-form";
 import { SearchableSelect } from "@/components/searchable-select";
 import { entriesToCsv, type ExportRow } from "@/lib/csv";
+import { iconTone } from "@/lib/icon-color";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
 import {
@@ -266,6 +267,7 @@ function EntriesPage() {
               value: c.id,
               label: c.name,
               icon: c.icon ?? "lucide:tag",
+              color: iconTone(c.id),
             })),
           ]}
           value={filters.category}
@@ -333,7 +335,10 @@ function EntriesPage() {
                       r.categoryIcon ??
                       (r.type === "income" ? "lucide:trending-up" : "lucide:receipt")
                     }
-                    className="size-4 shrink-0 text-muted-foreground"
+                    className="size-4 shrink-0"
+                    style={
+                      r.icon ? undefined : r.category ? { color: iconTone(r.category) } : undefined
+                    }
                   />
                   <span className="truncate">{r.title}</span>
                   {r.recurring && (
@@ -348,7 +353,8 @@ function EntriesPage() {
                   <span className="flex items-center gap-1.5 text-sm">
                     <Icon
                       icon={r.categoryIcon ?? "lucide:tag"}
-                      className="size-4 text-muted-foreground"
+                      className="size-4"
+                      style={{ color: iconTone(r.category) }}
                     />
                     {r.categoryName}
                   </span>
