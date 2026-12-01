@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +40,18 @@ export function ProjectDialog({ project, open, onOpenChange }: ProjectDialogProp
     project?.budget_amount != null ? String(project.budget_amount) : "",
   );
   const [busy, setBusy] = useState(false);
+
+  // The dialog stays mounted across opens, so re-seed the fields each time it opens.
+  useEffect(() => {
+    if (!open) return;
+    setName(project?.name ?? "");
+    setDescription(project?.description ?? "");
+    setIcon(project?.icon ?? null);
+    setColor(project?.color ?? "#6366f1");
+    setStatus(project?.status ?? "active");
+    setBudget(project?.budget_amount != null ? String(project.budget_amount) : "");
+  }, [open, project]);
+
   const invalidate = useInvalidateAll();
   const settings = useSettings();
   const primary = settings.data?.primary_currency ?? "USD";

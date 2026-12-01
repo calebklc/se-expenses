@@ -100,83 +100,83 @@ function ProjectsPage() {
           const expense = pnl.get(p.id)?.expense ?? 0;
           const over = budgetState(p, pnl.get(p.id)) === "over";
           return (
-            <Link
-              key={p.id}
-              to="/projects/$projectId"
-              params={{ projectId: p.id }}
-              className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <Card className="relative h-full transition-colors hover:border-primary/40">
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="flex items-center gap-2 font-medium">
-                      <span
-                        className="flex size-8 items-center justify-center rounded-md"
-                        style={{
-                          backgroundColor: `${p.color ?? "#6366f1"}22`,
-                          color: p.color ?? "#6366f1",
-                        }}
-                      >
-                        <ProjectIcon icon={p.icon} />
+            <div key={p.id} className="relative">
+              <Link
+                to="/projects/$projectId"
+                params={{ projectId: p.id }}
+                className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <Card className="h-full transition-colors hover:border-primary/40">
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start gap-2 pr-9">
+                      <span className="flex min-w-0 items-center gap-2 font-medium">
+                        <span
+                          className="flex size-8 items-center justify-center rounded-md"
+                          style={{
+                            backgroundColor: `${p.color ?? "#6366f1"}22`,
+                            color: p.color ?? "#6366f1",
+                          }}
+                        >
+                          <ProjectIcon icon={p.icon} />
+                        </span>
+                        <span className="max-w-40 truncate">{p.name}</span>
                       </span>
-                      <span className="max-w-40 truncate">{p.name}</span>
-                    </span>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
-                            onClick={(e: React.MouseEvent) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }}
-                          />
-                        }
-                      >
-                        <MoreHorizontal className="size-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => setDialog({ open: true, project: p })}>
-                          <Pencil className="size-4" /> Edit
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => setDeleting(p)}>
-                          <Trash2 className="size-4 text-destructive" /> Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                  <div className="mt-2 w-fit">
-                    <StatusBadge status={p.status} />
-                  </div>
-                </CardHeader>
-                <CardFooter className="flex-col items-start gap-1">
-                  <div className="text-sm text-muted-foreground">Net P&L</div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-lg font-semibold">
-                      {formatMoney(net, ledger.primary)}
-                    </span>
-                    <SignalLabel net={net} />
-                  </div>
-                  {p.budget_amount != null && (
-                    <div className="mt-1 w-full space-y-1">
-                      <Progress
-                        value={Math.min(100, (expense / p.budget_amount) * 100)}
-                        className={over ? "[&>div]:bg-loss" : ""}
-                      />
-                      <p
-                        className={`text-xs ${over ? "font-medium text-loss" : "text-muted-foreground"}`}
-                      >
-                        {formatMoney(expense, ledger.primary)} of{" "}
-                        {formatMoney(p.budget_amount, ledger.primary)} budget
-                        {over && " — over budget!"}
-                      </p>
                     </div>
-                  )}
-                </CardFooter>
-              </Card>
-            </Link>
+                    <div className="mt-2 w-fit">
+                      <StatusBadge status={p.status} />
+                    </div>
+                  </CardHeader>
+                  <CardFooter className="flex-col items-start gap-1">
+                    <div className="text-sm text-muted-foreground">Net P&L</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-lg font-semibold">
+                        {formatMoney(net, ledger.primary)}
+                      </span>
+                      <SignalLabel net={net} />
+                    </div>
+                    {p.budget_amount != null && (
+                      <div className="mt-1 w-full space-y-1">
+                        <Progress
+                          value={Math.min(100, (expense / p.budget_amount) * 100)}
+                          className={over ? "[&>div]:bg-loss" : ""}
+                        />
+                        <p
+                          className={`text-xs ${over ? "font-medium text-loss" : "text-muted-foreground"}`}
+                        >
+                          {formatMoney(expense, ledger.primary)} of{" "}
+                          {formatMoney(p.budget_amount, ledger.primary)} budget
+                          {over && " — over budget!"}
+                        </p>
+                      </div>
+                    )}
+                  </CardFooter>
+                </Card>
+              </Link>
+              <div className="absolute top-2.5 right-2.5">
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8"
+                        aria-label="Project actions"
+                      />
+                    }
+                  >
+                    <MoreHorizontal className="size-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => setDialog({ open: true, project: p })}>
+                      <Pencil className="size-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setDeleting(p)}>
+                      <Trash2 className="size-4 text-destructive" /> Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            </div>
           );
         })}
       </div>

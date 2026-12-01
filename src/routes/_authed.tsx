@@ -121,11 +121,11 @@ function TopBar() {
           <span className="max-w-32 truncate">{user?.username ?? user?.id ?? "?"}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setPwOpen(true)}>
+          <DropdownMenuItem onClick={() => setPwOpen(true)}>
             <KeyRound className="size-4" /> Change password
           </DropdownMenuItem>
           <Separator />
-          <DropdownMenuItem onSelect={logout}>
+          <DropdownMenuItem onClick={logout}>
             <LogOut className="size-4" /> Log out
           </DropdownMenuItem>
         </DropdownMenuContent>

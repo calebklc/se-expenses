@@ -161,7 +161,7 @@ function ProjectDetailPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {(["active", "paused", "archived"] as ProjectStatus[]).map((s) => (
-                <DropdownMenuItem key={s} onSelect={() => setStatus(s)}>
+                <DropdownMenuItem key={s} onClick={() => setStatus(s)}>
                   <StatusGlyph status={s} />
                   {s === project.status && <Check className="ml-auto size-4" />}
                 </DropdownMenuItem>
