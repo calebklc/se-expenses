@@ -23,17 +23,22 @@ export const queryKeys = {
 
 const LIST_LIMIT = 500;
 
-/** Cursor-following list; solo-dev datasets stay small, so a handful of pages max. */
+/**
+ * Cursor-following list. Trailbase returns a cursor even on the final page, so terminate
+ * on a short page — never on cursor presence alone.
+ */
 async function listAll<T>(api: string): Promise<T[]> {
   const out: T[] = [];
   let cursor: string | undefined;
-  do {
+  for (;;) {
     const page = await client.records<T>(api).list({
       pagination: { limit: LIST_LIMIT, ...(cursor ? { cursor } : {}) },
     });
     out.push(...page.records);
+    if (page.records.length < LIST_LIMIT) break;
+    if (!page.cursor || out.length >= 50_000) break;
     cursor = page.cursor;
-  } while (cursor && out.length < 50_000);
+  }
   return out;
 }
 

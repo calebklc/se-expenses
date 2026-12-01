@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, FolderPlus } from "lucide-react";
-import { Bar, BarChart, Pie, PieChart } from "recharts";
+import { Bar, BarChart, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,21 +23,23 @@ export const Route = createFileRoute("/_authed/dashboard")({
 });
 
 const PIE_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-6)",
+  "oklch(0.646 0.222 41.116)",
+  "oklch(0.6 0.118 184.704)",
+  "oklch(0.556 0.24 302.321)",
+  "oklch(0.769 0.188 70.08)",
+  "oklch(0.627 0.194 149.214)",
+  "oklch(0.398 0.135 25.536)",
 ];
 
 const kpiConfig: ChartConfig = {};
 
 const barConfig: ChartConfig = {
-  income: { label: "Income", color: "var(--chart-2)" },
-  expense: { label: "Expense", color: "var(--chart-1)" },
-  net: { label: "Net", color: "var(--chart-3)" },
+  income: { label: "Income", color: "oklch(0.627 0.194 149.214)" },
+  expense: { label: "Expense", color: "oklch(0.577 0.245 27.325)" },
 };
+
+const netColor = (v: number) =>
+  v >= 0 ? "oklch(0.627 0.194 149.214)" : "oklch(0.577 0.245 27.325)";
 
 function DashboardPage() {
   const ledger = useLedger();
@@ -176,6 +178,13 @@ function DashboardPage() {
             ) : (
               <ChartContainer config={barConfig} className="h-60 w-full">
                 <BarChart data={months}>
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    width={60}
+                    tickFormatter={(v) => String(v)}
+                  />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Bar dataKey="income" fill="var(--color-income)" radius={2} />
                   <Bar dataKey="expense" fill="var(--color-expense)" radius={2} />
@@ -221,15 +230,22 @@ function DashboardPage() {
           </CardHeader>
           <CardContent>
             <ChartContainer config={barConfig} className="h-60 w-full">
-              <BarChart
-                data={projectBars.map((p) => ({
-                  ...p,
-                  fill: p.net >= 0 ? "var(--chart-2)" : "var(--chart-1)",
-                }))}
-                layout="vertical"
-              >
+              <BarChart data={projectBars} layout="vertical">
+                <XAxis type="number" hide />
+                <YAxis
+                  dataKey="name"
+                  type="category"
+                  width={90}
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={12}
+                />
                 <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
-                <Bar dataKey="net" radius={2} />
+                <Bar dataKey="net" radius={2}>
+                  {projectBars.map((p) => (
+                    <Cell key={p.id} fill={netColor(p.net)} />
+                  ))}
+                </Bar>
               </BarChart>
             </ChartContainer>
           </CardContent>

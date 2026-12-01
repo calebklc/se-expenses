@@ -62,10 +62,10 @@ export function dueOccurrences(
   return { dates, next };
 }
 
-/** Scheduled dates falling inside [fromISO, toISO], walking the rule's series. */
+/** Scheduled dates falling inside [fromISO, toISO], walking the rule's series from its next occurrence. */
 export function forecast(rule: ForecastRule, fromISO: string, toISO: string): string[] {
   const out: string[] = [];
-  let d = rule.start_date;
+  let d = rule.next_date < rule.start_date ? rule.start_date : rule.next_date;
   // Fast-forward without collecting; bounded so pathological rules can't spin.
   for (let guard = 0; d < fromISO && d <= toISO && guard < 100_000; guard++) {
     d = advanceDate(d, rule.interval, rule.interval_count);

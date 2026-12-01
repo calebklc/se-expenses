@@ -28,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Area, AreaChart, Pie, PieChart } from "recharts";
+import { Area, AreaChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 
 import { ProjectDialog } from "@/components/project-dialog";
 import { ProjectIcon, SignalLabel } from "@/components/signal-badge";
@@ -44,16 +44,16 @@ export const Route = createFileRoute("/_authed/projects/$projectId")({
 });
 
 const trendConfig: ChartConfig = {
-  income: { label: "Income", color: "var(--chart-2)" },
-  expense: { label: "Expense", color: "var(--chart-1)" },
+  income: { label: "Income", color: "oklch(0.627 0.194 149.214)" },
+  expense: { label: "Expense", color: "oklch(0.577 0.245 27.325)" },
 };
 
 const PIE_COLORS = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
+  "oklch(0.646 0.222 41.116)",
+  "oklch(0.6 0.118 184.704)",
+  "oklch(0.556 0.24 302.321)",
+  "oklch(0.769 0.188 70.08)",
+  "oklch(0.398 0.135 25.536)",
 ];
 
 function ProjectDetailPage() {
@@ -229,6 +229,8 @@ function ProjectDetailPage() {
             ) : (
               <ChartContainer config={trendConfig} className="h-56 w-full">
                 <AreaChart data={monthData}>
+                  <XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11} />
+                  <YAxis tickLine={false} axisLine={false} width={60} />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <Area
                     dataKey="income"

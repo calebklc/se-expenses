@@ -2,6 +2,8 @@ email {}
 server {
   application_name: "SE Expenses"
   site_url: "http://localhost:4000"
+  # client.execute(ops, true) powers entry saves + first-load seeding.
+  enable_record_transactions: true
 }
 auth {
   user_identifier: ONLY_USERNAME
