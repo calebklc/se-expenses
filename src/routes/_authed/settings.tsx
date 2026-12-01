@@ -278,7 +278,7 @@ function CategoriesTab() {
   const income = list.filter((c) => c.kind === "income");
 
   return (
-    <div className="space-y-6">
+    <div className="grid items-start gap-6 md:grid-cols-2">
       <CategorySection title="Expense categories" rows={expense} canDelete />
       <CategorySection title="Income categories" rows={income} canDelete />
     </div>
