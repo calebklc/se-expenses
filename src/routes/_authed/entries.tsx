@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
-import { Copy, Download, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
+import { Copy, Download, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { CreateOperation, DeleteOperation, UpdateOperation } from "trailbase";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EntryForm, draftFromEntry, emptyDraft, type EntryDraft } from "@/components/entry-form";
+import { SearchableSelect } from "@/components/searchable-select";
 import { entriesToCsv, type ExportRow } from "@/lib/csv";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
@@ -242,103 +243,45 @@ function EntriesPage() {
             <SelectItem value="income">Income</SelectItem>
           </SelectContent>
         </Select>
-        <Select
-          items={{
-            [NO_FILTER]: "All projects",
-            ...Object.fromEntries((projects.data ?? []).map((p) => [p.id, p.name])),
-          }}
+        <SearchableSelect
+          className="w-40"
+          options={[
+            { value: NO_FILTER, label: "All projects", icon: "lucide:folders" },
+            ...(projects.data ?? []).map((p) => ({
+              value: p.id,
+              label: p.name,
+              icon: p.icon ?? "lucide:folder",
+            })),
+          ]}
           value={filters.project}
-          onValueChange={(v) => v && setFilters({ ...filters, project: v })}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue>
-              {(v: string | null) => {
-                const p = (projects.data ?? []).find((x) => x.id === v);
-                return (
-                  <span className="flex items-center gap-2">
-                    {p && <Icon icon={p.icon ?? "lucide:folder"} className="size-4" />}
-                    {v === NO_FILTER || !p ? "All projects" : p.name}
-                  </span>
-                );
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            <SelectItem value={NO_FILTER}>All projects</SelectItem>
-            {(projects.data ?? []).map((p) => (
-              <SelectItem key={p.id} value={p.id}>
-                <span className="flex items-center gap-2">
-                  <Icon icon={p.icon ?? "lucide:folder"} className="size-4" />
-                  {p.name}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          items={{
-            [NO_FILTER]: "All categories",
-            none: "Uncategorized",
-            ...Object.fromEntries((categories.data ?? []).map((c) => [c.id, c.name])),
-          }}
+          onChange={(v) => setFilters({ ...filters, project: v })}
+          searchPlaceholder="Search project…"
+        />
+        <SearchableSelect
+          className="w-40"
+          options={[
+            { value: NO_FILTER, label: "All categories", icon: "lucide:list" },
+            { value: "none", label: "Uncategorized", icon: "lucide:ban" },
+            ...(categories.data ?? []).map((c) => ({
+              value: c.id,
+              label: c.name,
+              icon: c.icon ?? "lucide:tag",
+            })),
+          ]}
           value={filters.category}
-          onValueChange={(v) => v && setFilters({ ...filters, category: v })}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue>
-              {(v: string | null) => {
-                const c = (categories.data ?? []).find((x) => x.id === v);
-                return (
-                  <span className="flex items-center gap-2">
-                    {c && <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />}
-                    {v === NO_FILTER || !c ? "All categories" : c.name}
-                  </span>
-                );
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            <SelectItem value={NO_FILTER}>All categories</SelectItem>
-            <SelectItem value="none">Uncategorized</SelectItem>
-            {(categories.data ?? []).map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                <span className="flex items-center gap-2">
-                  <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />
-                  {c.name}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          items={{
-            [NO_FILTER]: "All tags",
-            ...Object.fromEntries(allTags.map((t) => [t, `#${t}`])),
-          }}
+          onChange={(v) => setFilters({ ...filters, category: v })}
+          searchPlaceholder="Search category…"
+        />
+        <SearchableSelect
+          className="w-32"
+          options={[
+            { value: NO_FILTER, label: "All tags", icon: "lucide:tags" },
+            ...allTags.map((t) => ({ value: t, label: `#${t}`, icon: "lucide:tag" })),
+          ]}
           value={filters.tag}
-          onValueChange={(v) => v && setFilters({ ...filters, tag: v })}
-        >
-          <SelectTrigger className="w-32">
-            <SelectValue>
-              {(v: string | null) => (
-                <span className="flex items-center gap-2">
-                  {v && v !== NO_FILTER && <Tag className="size-4" />}
-                  {v === NO_FILTER || !v ? "All tags" : `#${v}`}
-                </span>
-              )}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            <SelectItem value={NO_FILTER}>All tags</SelectItem>
-            {allTags.map((t) => (
-              <SelectItem key={t} value={t}>
-                <span className="flex items-center gap-2">
-                  <Tag className="size-4" />#{t}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(v) => setFilters({ ...filters, tag: v })}
+          searchPlaceholder="Search tag…"
+        />
         <Input
           type="date"
           className="w-36"

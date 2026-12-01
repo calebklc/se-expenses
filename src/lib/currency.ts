@@ -37,3 +37,38 @@ export function currencyIcon(code: string): string {
   const region = CURRENCY_REGIONS[code];
   return region ? `flag:${region}-1x1` : "lucide:banknote";
 }
+
+/** Search keywords (country/region names) per currency code, for the searchable selects. */
+export const CURRENCY_KEYWORDS: Record<string, string[]> = {
+  USD: ["united states", "america", "dollar"],
+  EUR: ["europe", "euro"],
+  GBP: ["united kingdom", "britain", "england", "pound", "sterling"],
+  CHF: ["switzerland", "swiss", "franc"],
+  JPY: ["japan", "yen"],
+  CNY: ["china", "yuan", "renminbi"],
+  HKD: ["hong kong", "dollar"],
+  TWD: ["taiwan", "dollar"],
+  SGD: ["singapore", "dollar"],
+  AUD: ["australia", "dollar"],
+  CAD: ["canada", "dollar"],
+  KRW: ["korea", "south korea", "won"],
+  INR: ["india", "rupee"],
+  THB: ["thailand", "baht"],
+  MYR: ["malaysia", "ringgit"],
+  VND: ["vietnam", "dong"],
+  PHP: ["philippines", "peso"],
+  IDR: ["indonesia", "rupiah"],
+  NZD: ["new zealand", "dollar"],
+  SEK: ["sweden", "krona"],
+  NOK: ["norway", "krone"],
+  DKK: ["denmark", "krone"],
+  PLN: ["poland", "zloty"],
+  CZK: ["czechia", "czech", "koruna"],
+  HUF: ["hungary", "forint"],
+  RON: ["romania", "leu"],
+  BRL: ["brazil", "real"],
+  MXN: ["mexico", "peso"],
+  ZAR: ["south africa", "rand"],
+  AED: ["uae", "emirates", "dirham"],
+  TRY: ["turkey", "türkiye", "lira"],
+};

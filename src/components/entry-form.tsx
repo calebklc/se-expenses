@@ -15,7 +15,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { IconPicker } from "@/components/icon-picker";
-import { CurrencyLabel } from "@/components/currency-label";
+import { SearchableSelect } from "@/components/searchable-select";
+import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { DEFAULT_RATES } from "@/lib/fx";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
@@ -169,22 +170,17 @@ export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
         </div>
         <div className="grid gap-2">
           <Label>Currency</Label>
-          <Select
-            items={Object.fromEntries(currencies.map((c) => [c, c]))}
+          <SearchableSelect
+            options={currencies.map((c) => ({
+              value: c,
+              label: c,
+              icon: currencyIcon(c),
+              keywords: CURRENCY_KEYWORDS[c],
+            }))}
             value={draft.currency}
-            onValueChange={(v) => v && set("currency", v)}
-          >
-            <SelectTrigger>
-              <SelectValue>{(v: string | null) => <CurrencyLabel code={v ?? "USD"} />}</SelectValue>
-            </SelectTrigger>
-            <SelectContent className="max-h-64">
-              {currencies.map((c) => (
-                <SelectItem key={c} value={c}>
-                  <CurrencyLabel code={c} />
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) => set("currency", v)}
+            searchPlaceholder="Search currency…"
+          />
         </div>
       </div>
 
@@ -239,13 +235,6 @@ function CategorySelect({
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const options = (categories.data ?? []).filter((c) => c.kind === draft.type);
-  const items: Record<string, string> = {
-    none: "Uncategorized",
-    __new__: "+ New category…",
-    ...Object.fromEntries(options.map((c) => [c.id, c.name])),
-  };
-  const iconOf = (id: string | null) =>
-    id ? (options.find((c) => c.id === id)?.icon ?? null) : null;
 
   async function addCategory() {
     const name = newName.trim();
@@ -276,41 +265,23 @@ function CategorySelect({
           </Button>
         </div>
       ) : (
-        <Select
-          items={items}
+        <SearchableSelect
+          options={[
+            { value: "none", label: "Uncategorized", icon: "lucide:ban" },
+            ...options.map((c) => ({
+              value: c.id,
+              label: c.name,
+              icon: c.icon ?? "lucide:tag",
+            })),
+            { value: "__new__", label: "+ New category…", icon: "lucide:plus" },
+          ]}
           value={draft.category ?? "none"}
-          onValueChange={(v) => {
-            if (v == null) return;
+          onChange={(v) => {
             if (v === "__new__") setAdding(true);
             else onChange({ ...draft, category: v === "none" ? null : v });
           }}
-        >
-          <SelectTrigger>
-            <SelectValue>
-              {(v: string | null) => {
-                const icon = iconOf(v && v !== "none" && v !== "__new__" ? v : null);
-                return (
-                  <span className="flex items-center gap-2">
-                    <Icon icon={icon ?? "lucide:tag"} className="size-4 text-muted-foreground" />
-                    {v && v !== "none" && v !== "__new__" ? (items[v] ?? "—") : "Uncategorized"}
-                  </span>
-                );
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            <SelectItem value="none">Uncategorized</SelectItem>
-            {options.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                <span className="flex items-center gap-2">
-                  <Icon icon={c.icon ?? "lucide:tag"} className="size-4" />
-                  {c.name}
-                </span>
-              </SelectItem>
-            ))}
-            <SelectItem value="__new__">+ New category…</SelectItem>
-          </SelectContent>
-        </Select>
+          searchPlaceholder="Search category…"
+        />
       )}
     </div>
   );

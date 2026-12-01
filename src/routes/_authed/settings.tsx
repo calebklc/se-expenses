@@ -34,8 +34,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconPicker } from "@/components/icon-picker";
-import { CurrencyLabel } from "@/components/currency-label";
+import { SearchableSelect } from "@/components/searchable-select";
 import { ChangePasswordForm } from "@/components/change-password";
+import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { useUser } from "@/components/auth-provider";
 import { DEFAULT_RATES, refreshRates } from "@/lib/fx";
 import { client, userId } from "@/lib/trailbase";
@@ -108,28 +109,20 @@ function CurrencyTab() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Select
-          items={Object.fromEntries(
-            Object.keys(DEFAULT_RATES)
-              .sort()
-              .map((c) => [c, c]),
-          )}
+        <SearchableSelect
+          className="w-48"
+          options={Object.keys(DEFAULT_RATES)
+            .sort()
+            .map((c) => ({
+              value: c,
+              label: c,
+              icon: currencyIcon(c),
+              keywords: CURRENCY_KEYWORDS[c],
+            }))}
           value={settings.data?.primary_currency ?? "USD"}
-          onValueChange={(v) => v && setCurrency(v)}
-        >
-          <SelectTrigger className="w-48">
-            <SelectValue>{(v: string | null) => <CurrencyLabel code={v ?? "USD"} />}</SelectValue>
-          </SelectTrigger>
-          <SelectContent className="max-h-64">
-            {Object.keys(DEFAULT_RATES)
-              .sort()
-              .map((c) => (
-                <SelectItem key={c} value={c}>
-                  <CurrencyLabel code={c} />
-                </SelectItem>
-              ))}
-          </SelectContent>
-        </Select>
+          onChange={setCurrency}
+          searchPlaceholder="Search currency…"
+        />
       </CardContent>
     </Card>
   );
