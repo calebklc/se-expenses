@@ -10,14 +10,14 @@ const STATUS_META: Record<
   active: {
     label: "Active",
     icon: Play,
-    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 ring-emerald-500/20",
-    dot: "bg-emerald-500",
+    tone: "bg-profit/10 text-profit ring-profit/25",
+    dot: "bg-profit",
   },
   paused: {
     label: "Paused",
     icon: Pause,
-    tone: "bg-amber-500/10 text-amber-700 dark:text-amber-400 ring-amber-500/20",
-    dot: "bg-amber-500",
+    tone: "bg-warn/10 text-warn ring-warn/25",
+    dot: "bg-warn",
   },
   archived: {
     label: "Archived",
@@ -70,12 +70,12 @@ export function StatusBadge({
 const META = {
   profitable: {
     icon: TrendingUp,
-    className: "text-emerald-600 dark:text-emerald-400",
+    className: "text-profit",
     label: "Profitable",
   },
   unprofitable: {
     icon: TrendingDown,
-    className: "text-red-600 dark:text-red-400",
+    className: "text-loss",
     label: "Unprofitable",
   },
   "break-even": { icon: Minus, className: "text-muted-foreground", label: "Break-even" },

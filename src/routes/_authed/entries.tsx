@@ -371,8 +371,12 @@ function EntriesPage() {
               </TableCell>
               <TableCell>
                 <Badge
-                  variant={r.type === "income" ? "default" : "secondary"}
-                  className="capitalize"
+                  variant={r.type === "income" ? "outline" : "secondary"}
+                  className={
+                    r.type === "income"
+                      ? "capitalize bg-profit/15 text-profit border-transparent"
+                      : "capitalize"
+                  }
                 >
                   {r.type}
                 </Badge>
@@ -381,7 +385,7 @@ function EntriesPage() {
                 {formatMoney(r.amount, r.currency)}
               </TableCell>
               <TableCell
-                className={`text-right font-mono text-sm ${r.type === "income" ? "text-emerald-600 dark:text-emerald-400" : ""}`}
+                className={`text-right font-mono text-sm ${r.type === "income" ? "text-profit" : ""}`}
               >
                 {formatMoney(r.type === "income" ? r.primary : -r.primary, ledger.primary)}
                 {r.amount_primary_override != null && (

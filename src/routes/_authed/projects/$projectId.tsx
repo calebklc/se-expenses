@@ -37,6 +37,7 @@ import { useCategories, useInvalidateAll, useLedger } from "@/lib/queries";
 import { client } from "@/lib/trailbase";
 import type { ProjectStatus } from "@/lib/types";
 import { humanError } from "@/lib/errors";
+import { PIE_COLORS } from "@/lib/chart-palette";
 
 export const Route = createFileRoute("/_authed/projects/$projectId")({
   component: ProjectDetailPage,
@@ -44,19 +45,19 @@ export const Route = createFileRoute("/_authed/projects/$projectId")({
 });
 
 const trendConfig: ChartConfig = {
-  income: { label: "Income", color: "oklch(0.627 0.194 149.214)" },
-  expense: { label: "Expense", color: "oklch(0.577 0.245 27.325)" },
+  income: { label: "Income", color: "var(--profit)" },
+  expense: { label: "Expense", color: "var(--loss)" },
 };
 
 const VERDICT: Record<Signal, { grad: string; text: string; advice: string }> = {
   profitable: {
-    grad: "from-emerald-500/20 via-emerald-500/8 to-transparent ring-emerald-500/30",
-    text: "text-emerald-600 dark:text-emerald-400",
+    grad: "from-profit/20 via-profit/8 to-transparent ring-profit/30",
+    text: "text-profit",
     advice: "This project made money — consider doubling down.",
   },
   unprofitable: {
-    grad: "from-red-500/20 via-orange-500/8 to-transparent ring-red-500/30",
-    text: "text-red-600 dark:text-red-400",
+    grad: "from-loss/20 via-loss/8 to-transparent ring-loss/30",
+    text: "text-loss",
     advice: "This project lost money so far — ask whether to keep investing or stop.",
   },
   "break-even": {
@@ -65,14 +66,6 @@ const VERDICT: Record<Signal, { grad: string; text: string; advice: string }> = 
     advice: "Break-even so far — watch the monthly trend.",
   },
 };
-
-const PIE_COLORS = [
-  "oklch(0.646 0.222 41.116)",
-  "oklch(0.6 0.118 184.704)",
-  "oklch(0.556 0.24 302.321)",
-  "oklch(0.769 0.188 70.08)",
-  "oklch(0.398 0.135 25.536)",
-];
 
 function ProjectDetailPage() {
   const { projectId } = Route.useParams();
@@ -229,7 +222,7 @@ function ProjectDetailPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Income</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-xl font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="font-mono text-xl font-semibold text-profit">
               {formatMoney(pnl.income, primary)}
             </div>
           </CardContent>
@@ -239,7 +232,7 @@ function ProjectDetailPage() {
             <CardTitle className="text-sm font-medium text-muted-foreground">Expenses</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="font-mono text-xl font-semibold text-red-600 dark:text-red-400">
+            <div className="font-mono text-xl font-semibold text-loss">
               {formatMoney(pnl.expense, primary)}
             </div>
           </CardContent>

@@ -41,13 +41,16 @@ function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-gradient-to-b from-primary/10 via-background to-background p-6">
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+          <Wallet className="size-6" />
+        </span>
+        <span className="text-2xl font-semibold">SE Expenses</span>
+      </div>
+      <Card className="w-full max-w-sm shadow-xl shadow-primary/5">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <Wallet className="size-5" />
-            SE Expenses
-          </CardTitle>
+          <CardTitle className="text-xl">Welcome back</CardTitle>
           <CardDescription>Sign in to your project-centric ledger.</CardDescription>
         </CardHeader>
         <form onSubmit={submit}>

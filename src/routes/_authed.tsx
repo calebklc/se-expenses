@@ -66,17 +66,19 @@ function Shell() {
     <div className="flex min-h-svh">
       <aside className="hidden w-52 flex-col gap-1 border-r bg-sidebar p-3 md:flex">
         <div className="mb-2 flex items-center gap-2 px-2 py-1 font-medium">
-          <Wallet className="size-5 text-primary" />
+          <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm shadow-primary/30">
+            <Wallet className="size-4" />
+          </span>
           SE Expenses
         </div>
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
-            className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             activeProps={{
               className:
-                "flex items-center gap-3 rounded-md px-2 py-1.5 text-sm bg-accent text-accent-foreground font-medium",
+                "flex items-center gap-3 rounded-md px-2 py-1.5 text-sm bg-primary/10 text-primary font-medium",
             }}
             activeOptions={{ exact: false }}
           >

@@ -163,10 +163,10 @@ function ProjectsPage() {
                     <div className="mt-1 w-full space-y-1">
                       <Progress
                         value={Math.min(100, (expense / p.budget_amount) * 100)}
-                        className={over ? "[&>div]:bg-red-500" : ""}
+                        className={over ? "[&>div]:bg-loss" : ""}
                       />
                       <p
-                        className={`text-xs ${over ? "font-medium text-red-600 dark:text-red-400" : "text-muted-foreground"}`}
+                        className={`text-xs ${over ? "font-medium text-loss" : "text-muted-foreground"}`}
                       >
                         {formatMoney(expense, ledger.primary)} of{" "}
                         {formatMoney(p.budget_amount, ledger.primary)} budget

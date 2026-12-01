@@ -335,7 +335,7 @@ function ConvertedAmount({
         />
       )}
       {rateMissing && !pinned && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
+        <p className="text-xs text-warn">
           No FX rate for {draft.currency} — showing raw amount. Add/edit rates in Settings.
         </p>
       )}
@@ -464,9 +464,7 @@ export function ProjectSplitEditor({
               </div>
             </div>
           ))}
-          <p
-            className={`text-xs ${sumOk ? "text-muted-foreground" : "font-medium text-amber-600 dark:text-amber-400"}`}
-          >
+          <p className={`text-xs ${sumOk ? "text-muted-foreground" : "font-medium text-warn"}`}>
             Total {round2(sumPct)}%{!sumOk && " — shares are normalized to this total"} · shares in{" "}
             {primary}
           </p>

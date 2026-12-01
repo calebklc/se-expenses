@@ -19,20 +19,12 @@ import { formatMoney } from "@/lib/money";
 import { budgetState, computeDashboard, signal } from "@/lib/pnl";
 import { useCategories, useLedger } from "@/lib/queries";
 import { UNASSIGNED } from "@/lib/presets";
+import { PIE_COLORS } from "@/lib/chart-palette";
 
 export const Route = createFileRoute("/_authed/dashboard")({
   component: DashboardPage,
   head: () => ({ meta: [{ title: "Dashboard · SE Expenses" }] }),
 });
-
-const PIE_COLORS = [
-  "oklch(0.646 0.222 41.116)",
-  "oklch(0.6 0.118 184.704)",
-  "oklch(0.556 0.24 302.321)",
-  "oklch(0.769 0.188 70.08)",
-  "oklch(0.627 0.194 149.214)",
-  "oklch(0.398 0.135 25.536)",
-];
 
 const barConfig: ChartConfig = {
   income: { label: "Income", color: "oklch(0.72 0.15 155)" },
@@ -40,14 +32,14 @@ const barConfig: ChartConfig = {
 };
 
 const NET_TONE = {
-  profitable: "border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent",
-  unprofitable: "border-red-500/30 bg-gradient-to-br from-red-500/10 to-transparent",
+  profitable: "border-profit/30 bg-gradient-to-br from-profit/10 to-transparent",
+  unprofitable: "border-loss/30 bg-gradient-to-br from-loss/10 to-transparent",
   "break-even": "",
 } as const;
 
 const NET_TEXT = {
-  profitable: "text-emerald-600 dark:text-emerald-400",
-  unprofitable: "text-red-600 dark:text-red-400",
+  profitable: "text-profit",
+  unprofitable: "text-loss",
   "break-even": "text-foreground",
 } as const;
 
@@ -297,15 +289,15 @@ function DashboardPage() {
               <span className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
                 <span
                   className={`absolute inset-y-0 left-0 rounded-full transition-all ${
-                    net >= 0 ? "bg-emerald-500/70" : "bg-red-500/70"
+                    net >= 0 ? "bg-profit/70" : "bg-loss/70"
                   }`}
                   style={{ width: `${Math.min(100, (Math.abs(net) / maxAbs) * 100)}%` }}
                 />
               </span>
-              {over && <AlertTriangle className="size-3.5 shrink-0 text-red-500" />}
+              {over && <AlertTriangle className="size-3.5 shrink-0 text-loss" />}
               <span
                 className={`w-24 shrink-0 text-right font-mono text-sm ${
-                  net >= 0 ? "text-emerald-600 dark:text-emerald-400" : ""
+                  net >= 0 ? "text-profit" : ""
                 }`}
               >
                 {formatMoney(net, primary)}
@@ -349,9 +341,7 @@ function DashboardPage() {
                     <span className="block truncate text-xs text-muted-foreground">{sub}</span>
                   </span>
                 </span>
-                <span
-                  className={`shrink-0 font-mono ${e.type === "income" ? "text-emerald-600 dark:text-emerald-400" : ""}`}
-                >
+                <span className={`shrink-0 font-mono ${e.type === "income" ? "text-profit" : ""}`}>
                   {formatMoney(e.type === "income" ? e.amount : -e.amount, e.currency)}
                 </span>
               </div>

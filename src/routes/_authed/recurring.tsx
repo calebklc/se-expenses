@@ -168,8 +168,12 @@ function RecurringPage() {
                 </TableCell>
                 <TableCell>
                   <Badge
-                    variant={r.type === "income" ? "default" : "secondary"}
-                    className="capitalize"
+                    variant={r.type === "income" ? "outline" : "secondary"}
+                    className={
+                      r.type === "income"
+                        ? "capitalize bg-profit/15 text-profit border-transparent"
+                        : "capitalize"
+                    }
                   >
                     {r.type}
                   </Badge>
@@ -183,7 +187,7 @@ function RecurringPage() {
                   {r.end_date && <span className="text-muted-foreground"> → {r.end_date}</span>}
                 </TableCell>
                 <TableCell
-                  className={`font-mono text-sm ${overdue ? "font-semibold text-amber-600 dark:text-amber-400" : ended ? "text-muted-foreground line-through" : ""}`}
+                  className={`font-mono text-sm ${overdue ? "font-semibold text-warn" : ended ? "text-muted-foreground line-through" : ""}`}
                 >
                   {ended ? "ended" : r.next_date}
                 </TableCell>
