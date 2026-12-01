@@ -26,8 +26,52 @@ export const Route = createRootRoute({
       {
         title: "SE Expenses",
       },
+      {
+        name: "description",
+        content:
+          "Project-centric expense and income tracking for solo entrepreneurs and indie developers.",
+      },
+      {
+        property: "og:type",
+        content: "website",
+      },
+      {
+        property: "og:title",
+        content: "SE Expenses",
+      },
+      {
+        property: "og:description",
+        content: "Know whether each project earns its keep.",
+      },
+      {
+        property: "og:image",
+        content: "/og-image.png",
+      },
+      {
+        name: "theme-color",
+        content: "#4f46e5",
+      },
     ],
     links: [
+      {
+        rel: "icon",
+        href: "/favicon.ico",
+        sizes: "16x16 32x32 48x48",
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        href: "/logo192.png",
+        sizes: "192x192",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "/apple-touch-icon.png",
+      },
+      {
+        rel: "manifest",
+        href: "/manifest.json",
+      },
       {
         rel: "stylesheet",
         href: appCss,
