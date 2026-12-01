@@ -430,7 +430,7 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{rule ? "Edit rule" : "New recurring rule"}</DialogTitle>
           <DialogDescription>
@@ -442,50 +442,52 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
           onChange={setDraft}
           rates={ledger.rates.data ?? {}}
           primary={ledger.primary}
-        />
-        <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-3">
-          <label className="grid gap-2 text-sm">
-            <span className="font-medium">Repeats every</span>
-            <div className="flex gap-2">
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={count}
-                onChange={(e) => setCount(e.target.value)}
-                className="h-9 w-16 rounded-md border bg-background px-2 font-mono"
-              />
-              <select
-                value={interval}
-                onChange={(e) => setInterval_(e.target.value as Interval)}
-                className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
-              >
-                <option value="daily">day(s)</option>
-                <option value="weekly">week(s)</option>
-                <option value="monthly">month(s)</option>
-                <option value="yearly">year(s)</option>
-              </select>
+          rightExtra={
+            <div className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/40 p-3">
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium">Repeats every</span>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={count}
+                    onChange={(e) => setCount(e.target.value)}
+                    className="h-9 w-16 rounded-md border bg-background px-2 font-mono"
+                  />
+                  <select
+                    value={interval}
+                    onChange={(e) => setInterval_(e.target.value as Interval)}
+                    className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+                  >
+                    <option value="daily">day(s)</option>
+                    <option value="weekly">week(s)</option>
+                    <option value="monthly">month(s)</option>
+                    <option value="yearly">year(s)</option>
+                  </select>
+                </div>
+              </label>
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium">Starts (next due)</span>
+                <DatePicker value={start} onChange={setStart} />
+              </label>
+              <label className="grid gap-2 text-sm">
+                <span className="font-medium">Ends (optional)</span>
+                <DatePicker
+                  value={end}
+                  onChange={setEnd}
+                  allowClear
+                  clearLabel="Never ends"
+                  placeholder="No end date"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <Switch checked={autoPost} onCheckedChange={setAutoPost} />
+                Auto-post nightly
+              </label>
             </div>
-          </label>
-          <label className="grid gap-2 text-sm">
-            <span className="font-medium">Starts (next due)</span>
-            <DatePicker value={start} onChange={setStart} />
-          </label>
-          <label className="grid gap-2 text-sm">
-            <span className="font-medium">Ends (optional)</span>
-            <DatePicker
-              value={end}
-              onChange={setEnd}
-              allowClear
-              clearLabel="Never ends"
-              placeholder="No end date"
-            />
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <Switch checked={autoPost} onCheckedChange={setAutoPost} />
-            Auto-post nightly
-          </label>
-        </div>
+          }
+        />
         <DialogFooter>
           <Button
             onClick={save}

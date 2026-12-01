@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@iconify/react";
 import { Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -99,118 +99,125 @@ interface EntryFormProps {
   onChange: (d: EntryDraft) => void;
   rates: Record<string, number>;
   primary: string;
+  /** Extra content under the right column (rule dialog uses it for the schedule box). */
+  rightExtra?: ReactNode;
 }
 
-/** Shared field set for the entry dialog and the recurring-rule dialog. */
-export function EntryForm({ draft, onChange, rates, primary }: EntryFormProps) {
+/** Shared two-column field set for the entry dialog and the recurring-rule dialog. */
+export function EntryForm({ draft, onChange, rates, primary, rightExtra }: EntryFormProps) {
   const set = <K extends keyof EntryDraft>(k: K, v: EntryDraft[K]) =>
     onChange({ ...draft, [k]: v });
   const currencies = Object.keys(DEFAULT_RATES).sort();
 
   return (
-    <div className="grid gap-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label>Type</Label>
-          <Select
-            items={TYPE_ITEMS}
-            value={draft.type}
-            onValueChange={(v) => {
-              if (!v) return;
-              onChange({ ...draft, type: v as EntryType, category: null });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="expense">Expense</SelectItem>
-              <SelectItem value="income">Income</SelectItem>
-            </SelectContent>
-          </Select>
+    <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+      <div className="grid content-start gap-4">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label>Type</Label>
+            <Select
+              items={TYPE_ITEMS}
+              value={draft.type}
+              onValueChange={(v) => {
+                if (!v) return;
+                onChange({ ...draft, type: v as EntryType, category: null });
+              }}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="expense">Expense</SelectItem>
+                <SelectItem value="income">Income</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-2">
+            <Label>Date</Label>
+            <DatePicker value={draft.occurred_on} onChange={(v) => set("occurred_on", v)} />
+          </div>
         </div>
+
         <div className="grid gap-2">
-          <Label>Date</Label>
-          <DatePicker value={draft.occurred_on} onChange={(v) => set("occurred_on", v)} />
-        </div>
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="ef-title">Title</Label>
-        <Input
-          id="ef-title"
-          value={draft.title}
-          onChange={(e) => set("title", e.target.value)}
-          autoFocus
-          placeholder="VPS, domain, consulting gig…"
-        />
-      </div>
-
-      <div className="grid gap-2">
-        <Label>Icon</Label>
-        <IconPicker value={draft.icon} onChange={setIcon} label="entry" />
-      </div>
-
-      <CategorySelect draft={draft} onChange={onChange} />
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="ef-amount">Amount</Label>
+          <Label htmlFor="ef-title">Title</Label>
           <Input
-            id="ef-amount"
-            type="number"
-            min="0"
-            step="any"
-            value={draft.amount}
-            onChange={(e) => set("amount", e.target.value)}
+            id="ef-title"
+            value={draft.title}
+            onChange={(e) => set("title", e.target.value)}
+            autoFocus
+            placeholder="VPS, domain, consulting gig…"
           />
         </div>
+
         <div className="grid gap-2">
-          <Label>Currency</Label>
-          <SearchableSelect
-            options={currencies.map((c) => ({
-              value: c,
-              label: c,
-              icon: currencyIcon(c),
-              keywords: CURRENCY_KEYWORDS[c],
-            }))}
-            value={draft.currency}
-            onChange={(v) => set("currency", v)}
-            searchPlaceholder="Search currency…"
+          <Label>Icon</Label>
+          <IconPicker value={draft.icon} onChange={setIcon} label="entry" />
+        </div>
+
+        <CategorySelect draft={draft} onChange={onChange} />
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="ef-amount">Amount</Label>
+            <Input
+              id="ef-amount"
+              type="number"
+              min="0"
+              step="any"
+              value={draft.amount}
+              onChange={(e) => set("amount", e.target.value)}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Currency</Label>
+            <SearchableSelect
+              options={currencies.map((c) => ({
+                value: c,
+                label: c,
+                icon: currencyIcon(c),
+                keywords: CURRENCY_KEYWORDS[c],
+              }))}
+              value={draft.currency}
+              onChange={(v) => set("currency", v)}
+              searchPlaceholder="Search currency…"
+            />
+          </div>
+        </div>
+
+        <ConvertedAmount draft={draft} onChange={onChange} rates={rates} primary={primary} />
+      </div>
+
+      <div className="grid content-start gap-4">
+        <ProjectSplitEditor draft={draft} onChange={onChange} rates={rates} primary={primary} />
+
+        <div className="grid gap-2">
+          <Label htmlFor="ef-tags">Tags (comma-separated)</Label>
+          <Input
+            id="ef-tags"
+            value={draft.tags.join(", ")}
+            onChange={(e) =>
+              set(
+                "tags",
+                e.target.value
+                  .split(",")
+                  .map((t) => t.trim())
+                  .filter(Boolean),
+              )
+            }
+            placeholder="infra, monthly"
           />
         </div>
-      </div>
 
-      <ConvertedAmount draft={draft} onChange={onChange} rates={rates} primary={primary} />
-
-      <ProjectSplitEditor draft={draft} onChange={onChange} rates={rates} primary={primary} />
-
-      <div className="grid gap-2">
-        <Label htmlFor="ef-tags">Tags (comma-separated)</Label>
-        <Input
-          id="ef-tags"
-          value={draft.tags.join(", ")}
-          onChange={(e) =>
-            set(
-              "tags",
-              e.target.value
-                .split(",")
-                .map((t) => t.trim())
-                .filter(Boolean),
-            )
-          }
-          placeholder="infra, monthly"
-        />
-      </div>
-
-      <div className="grid gap-2">
-        <Label htmlFor="ef-notes">Notes</Label>
-        <Textarea
-          id="ef-notes"
-          rows={2}
-          value={draft.notes}
-          onChange={(e) => set("notes", e.target.value)}
-        />
+        <div className="grid gap-2">
+          <Label htmlFor="ef-notes">Notes</Label>
+          <Textarea
+            id="ef-notes"
+            rows={2}
+            value={draft.notes}
+            onChange={(e) => set("notes", e.target.value)}
+          />
+        </div>
+        {rightExtra}
       </div>
     </div>
   );

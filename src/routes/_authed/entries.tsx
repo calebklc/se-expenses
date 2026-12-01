@@ -560,7 +560,7 @@ function EntryDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
             {entry && !clone ? "Edit entry" : clone ? "Duplicate entry" : "Add entry"}
