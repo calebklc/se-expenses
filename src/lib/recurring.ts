@@ -62,6 +62,31 @@ export function dueOccurrences(
   return { dates, next };
 }
 
+interface BackfillRule extends OccurrenceRule {
+  start_date: string;
+}
+
+/**
+ * Scheduled dates from `fromISO` up to min(next_date, asOf) missing from `posted` —
+ * the retro-active "re-add previous entries" set. Mirrors guest/src/index.ts.
+ */
+export function missedOccurrences(
+  rule: BackfillRule,
+  fromISO: string,
+  asOf: string,
+  posted: Set<string>,
+): string[] {
+  const out: string[] = [];
+  let d = rule.start_date;
+  for (let guard = 0; d < rule.next_date && d <= asOf && guard < 100_000; guard++) {
+    if (d >= fromISO && !posted.has(d) && (rule.end_date == null || d <= rule.end_date)) {
+      out.push(d);
+    }
+    d = advanceDate(d, rule.interval, rule.interval_count);
+  }
+  return out;
+}
+
 /** Scheduled dates falling inside [fromISO, toISO], walking the rule's series from its next occurrence. */
 export function forecast(rule: ForecastRule, fromISO: string, toISO: string): string[] {
   const out: string[] = [];

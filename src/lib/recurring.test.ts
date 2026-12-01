@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceDate, dueOccurrences, forecast } from "./recurring";
+import { advanceDate, dueOccurrences, forecast, missedOccurrences } from "./recurring";
 
 describe("advanceDate", () => {
   it("steps days", () => {
@@ -68,6 +68,41 @@ describe("dueOccurrences", () => {
       end_date: null,
     } as const;
     expect(dueOccurrences(rule, "2026-03-15")).toEqual({ dates: [], next: "2026-05-01" });
+  });
+});
+
+describe("missedOccurrences", () => {
+  const rule = {
+    start_date: "2026-01-01",
+    next_date: "2026-04-01",
+    end_date: null,
+    interval: "monthly",
+    interval_count: 1,
+  } as const;
+
+  it("returns scheduled dates never posted, before next_date", () => {
+    const posted = new Set(["2026-01-01", "2026-03-01"]);
+    expect(missedOccurrences(rule, "2026-01-01", "2026-03-31", posted)).toEqual(["2026-02-01"]);
+  });
+
+  it("respects the from bound and excludes dates at/after next_date", () => {
+    expect(missedOccurrences(rule, "2026-02-01", "2026-12-31", new Set())).toEqual([
+      "2026-02-01",
+      "2026-03-01",
+    ]);
+  });
+
+  it("stops at end_date", () => {
+    const r = { ...rule, end_date: "2026-02-15" };
+    expect(missedOccurrences(r, "2026-01-01", "2026-03-31", new Set())).toEqual([
+      "2026-01-01",
+      "2026-02-01",
+    ]);
+  });
+
+  it("returns nothing when everything was posted", () => {
+    const posted = new Set(["2026-01-01", "2026-02-01", "2026-03-01"]);
+    expect(missedOccurrences(rule, "2026-01-01", "2026-03-31", posted)).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Icon } from "@iconify/react";
-import { Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { History, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -32,10 +33,11 @@ import {
   todayISO,
   type EntryDraft,
 } from "@/components/entry-form";
-import { advanceDate, forecast } from "@/lib/recurring";
+import { advanceDate, forecast, missedOccurrences } from "@/lib/recurring";
 import { formatMoney } from "@/lib/money";
 import {
   createRecord,
+  useEntries,
   useInvalidateAll,
   useLedger,
   useProjects,
@@ -76,6 +78,7 @@ function RecurringPage() {
     open: false,
     rule: null,
   });
+  const [backfilling, setBackfilling] = useState<RecurringRuleRow | null>(null);
   const [posting, setPosting] = useState(false);
 
   const today = todayISO();
@@ -230,6 +233,14 @@ function RecurringPage() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    onClick={() => setBackfilling(r)}
+                    aria-label="Re-add previous entries"
+                  >
+                    <History className="size-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setDialog({ open: true, rule: r })}
                     aria-label="Edit rule"
                   >
@@ -270,7 +281,95 @@ function RecurringPage() {
       {dialog.open && (
         <RuleDialog rule={dialog.rule} onClose={() => setDialog({ open: false, rule: null })} />
       )}
+
+      {backfilling && <BackfillDialog rule={backfilling} onClose={() => setBackfilling(null)} />}
     </div>
+  );
+}
+
+function BackfillDialog({ rule, onClose }: { rule: RecurringRuleRow; onClose: () => void }) {
+  const entries = useEntries();
+  const invalidate = useInvalidateAll();
+  const [from, setFrom] = useState(rule.start_date);
+  const [busy, setBusy] = useState(false);
+  const today = todayISO();
+
+  const posted = new Set(
+    (entries.data ?? []).filter((e) => e.recurring === rule.id).map((e) => e.occurred_on),
+  );
+  const missing = missedOccurrences(rule, from, today, posted);
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      const resp = await client.fetch("/recurring/backfill", {
+        method: "POST",
+        body: JSON.stringify({ rule: rule.id, from }),
+      });
+      const { added } = (await resp.json()) as { added: number };
+      invalidate();
+      toast.success(
+        added > 0
+          ? `Re-added ${added} past entr${added === 1 ? "y" : "ies"}`
+          : "Nothing was missing",
+      );
+      onClose();
+    } catch (err) {
+      toast.error(`Backfill failed: ${err}`);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Re-add previous entries</DialogTitle>
+          <DialogDescription>
+            Posts schedule dates for "{rule.title}" that were never recorded, from the chosen date
+            up to the current due date ({rule.next_date}). Already-posted dates are skipped and the
+            schedule is not changed.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Label>From date</Label>
+            <DatePicker value={from} onChange={setFrom} />
+          </div>
+          <div className="grid gap-2">
+            <div className="text-sm text-muted-foreground">
+              {missing.length === 0
+                ? "Nothing missing in this range."
+                : `${missing.length} missed date${missing.length === 1 ? "" : "s"}:`}
+            </div>
+            {missing.length > 0 && (
+              <div className="flex max-h-40 flex-wrap gap-1 overflow-y-auto">
+                {missing.slice(0, 48).map((d) => (
+                  <Badge key={d} variant="secondary" className="font-mono text-[11px]">
+                    {d}
+                  </Badge>
+                ))}
+                {missing.length > 48 && (
+                  <Badge variant="outline" className="text-[11px]">
+                    +{missing.length - 48} more
+                  </Badge>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button onClick={confirm} disabled={busy || missing.length === 0}>
+            {busy
+              ? "Posting…"
+              : `Re-add ${missing.length} entr${missing.length === 1 ? "y" : "ies"}`}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
