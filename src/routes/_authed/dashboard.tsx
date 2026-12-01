@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProjectIcon, SignalIcon, StatusBadge } from "@/components/signal-badge";
+import { TYPE_ICON } from "@/components/type-icon";
 import { iconTone } from "@/lib/icon-color";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeDashboard, signal } from "@/lib/pnl";
@@ -330,11 +331,7 @@ function DashboardPage() {
                     {e.occurred_on}
                   </span>
                   <Icon
-                    icon={
-                      e.icon ??
-                      catIcon.get(e.category ?? "") ??
-                      (e.type === "income" ? "lucide:trending-up" : "lucide:receipt")
-                    }
+                    icon={e.icon ?? catIcon.get(e.category ?? "") ?? TYPE_ICON[e.type]}
                     className="size-4 shrink-0"
                     style={
                       e.icon ? undefined : e.category ? { color: iconTone(e.category) } : undefined

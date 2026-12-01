@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/date-picker";
 import { IconPicker } from "@/components/icon-picker";
 import { SearchableSelect } from "@/components/searchable-select";
+import { TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { iconTone } from "@/lib/icon-color";
 import { DEFAULT_RATES } from "@/lib/fx";
@@ -92,8 +93,6 @@ export function draftFromEntry(e: {
   };
 }
 
-const TYPE_ITEMS = { expense: "Expense", income: "Income" };
-
 interface EntryFormProps {
   draft: EntryDraft;
   onChange: (d: EntryDraft) => void;
@@ -116,7 +115,7 @@ export function EntryForm({ draft, onChange, rates, primary, rightExtra }: Entry
           <div className="grid gap-2">
             <Label>Type</Label>
             <Select
-              items={TYPE_ITEMS}
+              items={TYPE_LABEL}
               value={draft.type}
               onValueChange={(v) => {
                 if (!v) return;
@@ -124,11 +123,15 @@ export function EntryForm({ draft, onChange, rates, primary, rightExtra }: Entry
               }}
             >
               <SelectTrigger className="w-full">
-                <SelectValue />
+                <SelectValue>{(v) => <TypeValue value={v} />}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="expense">Expense</SelectItem>
-                <SelectItem value="income">Income</SelectItem>
+                <SelectItem value="expense">
+                  <TypeOption type="expense" />
+                </SelectItem>
+                <SelectItem value="income">
+                  <TypeOption type="income" />
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>

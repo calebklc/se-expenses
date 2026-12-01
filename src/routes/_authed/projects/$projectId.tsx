@@ -30,6 +30,7 @@ import {
 import { Area, AreaChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 
 import { ProjectDialog } from "@/components/project-dialog";
+import { TYPE_ICON } from "@/components/type-icon";
 import { ProjectIcon, SignalLabel, StatusGlyph } from "@/components/signal-badge";
 import { formatMoney } from "@/lib/money";
 import { budgetState, computeProjectPnL, signal, type Signal } from "@/lib/pnl";
@@ -332,10 +333,7 @@ function ProjectDetailPage() {
                   <TableCell>
                     <span className="flex items-center gap-2">
                       <Icon
-                        icon={
-                          entry.icon ??
-                          (entry.type === "income" ? "lucide:trending-up" : "lucide:receipt")
-                        }
+                        icon={entry.icon ?? TYPE_ICON[entry.type]}
                         className="size-4 text-muted-foreground"
                       />
                       {entry.title}

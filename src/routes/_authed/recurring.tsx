@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TYPE_ICON } from "@/components/type-icon";
 import { DatePicker } from "@/components/date-picker";
 import {
   EntryForm,
@@ -158,9 +159,7 @@ function RecurringPage() {
                 <TableCell className="max-w-48">
                   <span className="flex items-center gap-2">
                     <Icon
-                      icon={
-                        r.icon ?? (r.type === "income" ? "lucide:trending-up" : "lucide:receipt")
-                      }
+                      icon={r.icon ?? TYPE_ICON[r.type]}
                       className="size-4 shrink-0 text-muted-foreground"
                     />
                     <span className="truncate">{r.title}</span>

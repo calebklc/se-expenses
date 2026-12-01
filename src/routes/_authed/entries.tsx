@@ -39,6 +39,7 @@ import {
   type EntryDraft,
 } from "@/components/entry-form";
 import { SearchableSelect } from "@/components/searchable-select";
+import { TYPE_ICON, TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
 import { entriesToCsv, type ExportRow } from "@/lib/csv";
 import { iconTone } from "@/lib/icon-color";
 import { convertAmount, formatMoney } from "@/lib/money";
@@ -238,17 +239,21 @@ function EntriesPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Select
-          items={{ [NO_FILTER]: "All types", expense: "Expense", income: "Income" }}
+          items={{ [NO_FILTER]: "All types", ...TYPE_LABEL }}
           value={filters.type}
           onValueChange={(v) => v && setFilters({ ...filters, type: v })}
         >
           <SelectTrigger className="w-auto">
-            <SelectValue />
+            <SelectValue>{(v) => <TypeValue value={v} allLabel="All types" />}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NO_FILTER}>All types</SelectItem>
-            <SelectItem value="expense">Expense</SelectItem>
-            <SelectItem value="income">Income</SelectItem>
+            <SelectItem value="expense">
+              <TypeOption type="expense" />
+            </SelectItem>
+            <SelectItem value="income">
+              <TypeOption type="income" />
+            </SelectItem>
           </SelectContent>
         </Select>
         <SearchableSelect
@@ -337,11 +342,7 @@ function EntriesPage() {
               <TableCell className="max-w-52" title={r.notes ?? undefined}>
                 <span className="flex items-center gap-2">
                   <Icon
-                    icon={
-                      r.icon ??
-                      r.categoryIcon ??
-                      (r.type === "income" ? "lucide:trending-up" : "lucide:receipt")
-                    }
+                    icon={r.icon ?? r.categoryIcon ?? TYPE_ICON[r.type]}
                     className="size-4 shrink-0"
                     style={
                       r.icon ? undefined : r.category ? { color: iconTone(r.category) } : undefined

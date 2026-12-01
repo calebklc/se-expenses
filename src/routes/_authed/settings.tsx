@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/table";
 import { IconPicker } from "@/components/icon-picker";
 import { SearchableSelect } from "@/components/searchable-select";
+import { TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
 import { ChangePasswordForm } from "@/components/change-password";
 import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { iconTone } from "@/lib/icon-color";
@@ -388,17 +389,17 @@ function CategoryDialog({
           </div>
           <div className="grid gap-2">
             <Label>Kind</Label>
-            <Select
-              items={{ expense: "Expense", income: "Income" }}
-              value={kind}
-              onValueChange={(v) => setKind(v as EntryType)}
-            >
+            <Select items={TYPE_LABEL} value={kind} onValueChange={(v) => setKind(v as EntryType)}>
               <SelectTrigger className="w-40">
-                <SelectValue />
+                <SelectValue>{(v) => <TypeValue value={v} />}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="expense">Expense</SelectItem>
-                <SelectItem value="income">Income</SelectItem>
+                <SelectItem value="expense">
+                  <TypeOption type="expense" />
+                </SelectItem>
+                <SelectItem value="income">
+                  <TypeOption type="income" />
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
