@@ -38,3 +38,12 @@ export function entriesToCsv(rows: ExportRow[]): string {
   );
   return [header, ...lines].join("\r\n") + "\r\n";
 }
+
+/**
+ * What a spreadsheet app should actually receive: Excel on a Chinese locale decodes a
+ * BOM-less .csv as GBK and turns 中文 into mojibake, so the UTF-8 BOM is part of this
+ * contract even though the text alone is valid CSV.
+ */
+export function entriesToCsvBlob(rows: ExportRow[]): Blob {
+  return new Blob(["\uFEFF", entriesToCsv(rows)], { type: "text/csv;charset=utf-8" });
+}

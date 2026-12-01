@@ -41,7 +41,7 @@ import {
 import { PageHeader } from "@/components/page-header";
 import { SearchableSelect } from "@/components/searchable-select";
 import { TYPE_ICON, TYPE_LABEL, TypeOption, TypeValue } from "@/components/type-icon";
-import { entriesToCsv, type ExportRow } from "@/lib/csv";
+import { entriesToCsvBlob, type ExportRow } from "@/lib/csv";
 import { iconTone } from "@/lib/icon-color";
 import { convertAmount, formatMoney } from "@/lib/money";
 import { splitShares } from "@/lib/split";
@@ -206,7 +206,7 @@ function EntriesPage() {
       tags: r.tagList,
       notes: r.notes ?? "",
     }));
-    const blob = new Blob([entriesToCsv(out)], { type: "text/csv;charset=utf-8" });
+    const blob = entriesToCsvBlob(out);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
