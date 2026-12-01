@@ -30,6 +30,7 @@ import {
   EntryForm,
   draftFromEntry,
   emptyDraft,
+  splitsToPercents,
   todayISO,
   type EntryDraft,
 } from "@/components/entry-form";
@@ -149,6 +150,8 @@ function RecurringPage() {
             const upcoming = forecast(r, today, horizon).slice(0, 6);
             const ended = r.end_date != null && r.next_date > r.end_date;
             const overdue = !ended && r.next_date <= today;
+            const sp = ruleSplits(r);
+            const spSum = sp.reduce((a, x) => a + x.weight, 0);
             return (
               <TableRow key={r.id}>
                 <TableCell className="max-w-48">
@@ -205,12 +208,13 @@ function RecurringPage() {
                 </TableCell>
                 <TableCell>
                   <div className="flex max-w-44 flex-wrap gap-1">
-                    {ruleSplits(r).map((s) => (
+                    {sp.map((s) => (
                       <Badge key={s.project} variant="outline" className="text-[11px]">
-                        {projectName.get(s.project) ?? "?"} {s.weight}
+                        {projectName.get(s.project) ?? "?"}{" "}
+                        {spSum > 0 ? Math.round((s.weight / spSum) * 100) : 0}%
                       </Badge>
                     ))}
-                    {ruleSplits(r).length === 0 && (
+                    {sp.length === 0 && (
                       <span className="text-xs text-muted-foreground">unassigned</span>
                     )}
                   </div>
@@ -379,7 +383,7 @@ function RuleDialog({ rule, onClose }: { rule: RecurringRuleRow | null; onClose:
   const [draft, setDraft] = useState<EntryDraft>(() => {
     if (!rule) return emptyDraft();
     const d = draftFromEntry({ ...rule, occurred_on: rule.next_date });
-    d.splits = ruleSplits(rule);
+    d.splits = splitsToPercents(ruleSplits(rule));
     return d;
   });
   const [interval, setInterval_] = useState<Interval>(rule?.interval ?? "monthly");

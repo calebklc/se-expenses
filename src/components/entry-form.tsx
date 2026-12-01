@@ -21,7 +21,7 @@ import { CURRENCY_KEYWORDS, currencyIcon } from "@/lib/currency";
 import { iconTone } from "@/lib/icon-color";
 import { DEFAULT_RATES } from "@/lib/fx";
 import { convertAmount, formatMoney } from "@/lib/money";
-import { splitShares } from "@/lib/split";
+import { evenPercents, normalizeToHundred, splitShares } from "@/lib/split";
 import { createRecord, useCategories, useInvalidateAll, useProjects } from "@/lib/queries";
 import type { EntryType, ProjectRow, SplitTarget } from "@/lib/types";
 
@@ -336,6 +336,14 @@ function ConvertedAmount({
   );
 }
 
+/** Legacy relative weights → percent view for editing. */
+export function splitsToPercents(splits: SplitTarget[]): SplitTarget[] {
+  const pcts = normalizeToHundred(splits.map((s) => s.weight));
+  return splits.map((s, i) => ({ ...s, weight: pcts[i]! }));
+}
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
 export function ProjectSplitEditor({
   draft,
   onChange,
@@ -360,29 +368,50 @@ export function ProjectSplitEditor({
     effective,
     draft.splits.map((s) => s.weight),
   );
+  const sumPct = draft.splits.reduce((a, s) => a + s.weight, 0);
+  const sumOk = Math.abs(sumPct - 100) < 0.005;
 
   function toggle(p: ProjectRow) {
-    const exists = draft.splits.some((s) => s.project === p.id);
+    if (draft.splits.some((s) => s.project === p.id)) {
+      onChange({ ...draft, splits: draft.splits.filter((s) => s.project !== p.id) });
+    } else {
+      // Adding a project redistributes to an equal split; tweak percentages afterwards.
+      const next = [...draft.splits.map((s) => s.project), p.id];
+      const pcts = evenPercents(next.length);
+      onChange({ ...draft, splits: next.map((project, i) => ({ project, weight: pcts[i]! })) });
+    }
+  }
+
+  function setPct(project: string, pct: number) {
     onChange({
       ...draft,
-      splits: exists
-        ? draft.splits.filter((s) => s.project !== p.id)
-        : [...draft.splits, { project: p.id, weight: 1 }],
+      splits: draft.splits.map((s) => (s.project === project ? { ...s, weight: pct } : s)),
     });
   }
 
-  function setWeight(project: string, weight: number) {
-    onChange({
-      ...draft,
-      splits: draft.splits.map((s) => (s.project === project ? { ...s, weight } : s)),
-    });
+  function splitEvenly() {
+    const pcts = evenPercents(draft.splits.length);
+    onChange({ ...draft, splits: draft.splits.map((s, i) => ({ ...s, weight: pcts[i]! })) });
   }
 
   const nameOf = (id: string) => list.find((p) => p.id === id)?.name ?? "?";
 
   return (
     <div className="grid gap-2">
-      <Label>Projects & split</Label>
+      <div className="flex items-center justify-between">
+        <Label>Projects & split</Label>
+        {draft.splits.length > 1 && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-6 px-2 text-xs"
+            onClick={splitEvenly}
+          >
+            Split evenly
+          </Button>
+        )}
+      </div>
       <div className="flex flex-wrap gap-1.5">
         {list.map((p) => {
           const on = draft.splits.some((s) => s.project === p.id);
@@ -409,25 +438,30 @@ export function ProjectSplitEditor({
           {draft.splits.map((s, i) => (
             <div key={s.project} className="flex items-center justify-between gap-2">
               <span className="truncate">{nameOf(s.project)}</span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
                 <Input
                   type="number"
-                  min="0.01"
-                  step="any"
-                  value={s.weight}
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value={round2(s.weight)}
                   onChange={(e) =>
-                    setWeight(s.project, Math.max(0.01, Number(e.target.value) || 1))
+                    setPct(s.project, Math.min(100, Math.max(0, Number(e.target.value) || 0)))
                   }
-                  className="h-7 w-20 font-mono"
+                  className="h-7 w-20 text-right font-mono"
                 />
+                <span className="w-4 text-muted-foreground">%</span>
                 <span className="w-28 text-right font-mono">
                   {formatMoney(shares[i] ?? 0, primary)}
                 </span>
               </div>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">
-            Weights are relative; shares shown in {primary}.
+          <p
+            className={`text-xs ${sumOk ? "text-muted-foreground" : "font-medium text-amber-600 dark:text-amber-400"}`}
+          >
+            Total {round2(sumPct)}%{!sumOk && " — shares are normalized to this total"} · shares in{" "}
+            {primary}
           </p>
         </div>
       )}

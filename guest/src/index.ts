@@ -283,6 +283,6 @@ export const config = defineConfig({
 });
 
 // jco maps the world's exports from these named bindings.
-export const incomingHandler = config.incomingHandler
-export const initEndpoint = config.initEndpoint
-export const sqliteFunctionEndpoint = config.sqliteFunctionEndpoint
+export const incomingHandler = config.incomingHandler;
+export const initEndpoint = config.initEndpoint;
+export const sqliteFunctionEndpoint = config.sqliteFunctionEndpoint;

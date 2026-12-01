@@ -31,7 +31,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { EntryForm, draftFromEntry, emptyDraft, type EntryDraft } from "@/components/entry-form";
+import {
+  EntryForm,
+  draftFromEntry,
+  emptyDraft,
+  splitsToPercents,
+  type EntryDraft,
+} from "@/components/entry-form";
 import { SearchableSelect } from "@/components/searchable-select";
 import { entriesToCsv, type ExportRow } from "@/lib/csv";
 import { iconTone } from "@/lib/icon-color";
@@ -480,9 +486,11 @@ function EntryDialog({
   const [draft, setDraft] = useState<EntryDraft>(() => {
     const d = entry ? draftFromEntry(entry) : emptyDraft();
     if (entry && !clone) {
-      d.splits = (splits.data ?? [])
-        .filter((s) => s.entry === entry.id)
-        .map((s) => ({ project: s.project, weight: s.weight }));
+      d.splits = splitsToPercents(
+        (splits.data ?? [])
+          .filter((s) => s.entry === entry.id)
+          .map((s) => ({ project: s.project, weight: s.weight })),
+      );
     }
     return d;
   });
